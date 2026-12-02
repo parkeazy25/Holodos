@@ -78,14 +78,21 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 6px;
     }
 
     .app-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 5px;
+      align-items: center;
     }
 
     .style-trigger-btn {
@@ -93,7 +100,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 5px 11px;
+      padding: 5px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -309,11 +316,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
       cursor: pointer;
       transform-origin: left center;
       transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
       box-shadow: inset -6px 0 18px rgba(0, 0, 0, 0.06);
+      user-select: none;
     }
 
     .fridge-door.open {
@@ -331,6 +338,7 @@
       background: var(--fridge-handle);
       border-radius: 8px;
       box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.18);
+      pointer-events: none;
     }
 
     .smart-display {
@@ -343,6 +351,7 @@
       justify-content: space-between;
       align-items: center;
       box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+      z-index: 2;
     }
 
     .display-time {
@@ -380,6 +389,7 @@
       margin-right: 14px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
       color: #0f172a;
+      z-index: 2;
     }
 
     .door-exp-title {
@@ -396,7 +406,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 92px;
+      max-height: 88px;
       overflow-y: auto;
     }
 
@@ -412,23 +422,34 @@
 
     .door-exp-row.soon { background: #fffbeb; }
 
-    .door-magnets-row {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
+    .magnets-playground {
+      position: relative;
+      flex: 1;
+      min-height: 165px;
       margin-right: 14px;
+      z-index: 3;
+    }
+
+    .draggable-magnet {
+      position: absolute;
+      touch-action: none;
+      cursor: grab;
+      transition: box-shadow 0.15s;
+    }
+
+    .draggable-magnet:active {
+      cursor: grabbing;
+      z-index: 20;
     }
 
     .polaroid-slot {
-      width: 76px;
-      min-width: 76px;
+      width: 82px;
       background: #ffffff;
-      padding: 5px 5px 14px 5px;
+      padding: 5px 5px 12px 5px;
       border-radius: 4px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
       transform: rotate(-3deg);
       text-align: center;
-      position: relative;
       color: #334155;
     }
 
@@ -442,8 +463,8 @@
     }
 
     .polaroid-img {
-      width: 66px;
-      height: 62px;
+      width: 72px;
+      height: 66px;
       object-fit: cover;
       border-radius: 2px;
       background: #f1f5f9;
@@ -465,34 +486,42 @@
     }
 
     .sticker-note {
-      flex: 1;
+      width: 175px;
       background: #fef08a;
       color: #422006;
       padding: 9px 10px;
       border-radius: 4px 4px 14px 4px;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
-      transform: rotate(1deg);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+      transform: rotate(1.5deg);
       font-size: 11px;
       line-height: 1.35;
-      position: relative;
     }
 
-    .coffee-magnet {
-      position: absolute;
-      bottom: -10px;
-      right: 6px;
-      width: 32px;
-      height: 32px;
+    .coffee-magnet-standalone {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fff7ed, #ffedd5);
-      border: 2px solid #fdba74;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+      border: 2.5px solid #fb923c;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
-      cursor: pointer;
-      transform: rotate(8deg);
+      transform: rotate(7deg);
+    }
+
+    .coffee-magnet-standalone span {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .coffee-magnet-standalone small {
+      font-size: 7px;
+      font-weight: 800;
+      color: #9a3412;
+      text-transform: uppercase;
+      margin-top: 1px;
     }
 
     .open-prompt {
@@ -500,10 +529,11 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--btn);
-      background: rgba(255, 255, 255, 0.85);
-      padding: 9px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 8px;
       border-radius: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      z-index: 2;
     }
 
     .close-door-bar {
@@ -514,7 +544,6 @@
       gap: 6px;
     }
 
-    /* Карточки вкладок */
     .panel-card {
       background: var(--sec-bg);
       border-radius: 14px;
@@ -571,7 +600,6 @@
       cursor: pointer;
     }
 
-    /* Категории в модалке добавления */
     .cat-pills {
       display: flex;
       gap: 5px;
@@ -751,6 +779,18 @@
 
     .skin-card.locked { opacity: 0.68; }
 
+    /* Переключатели в настройках уведомлений */
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
     .subtle-footer {
       text-align: center;
       font-size: 12px;
@@ -800,7 +840,10 @@
 
   <div class="top-bar">
     <div class="app-title">🧊 Мой Холодильник</div>
-    <button class="style-trigger-btn" onclick="openSkinsModal()">🎨 Стиль и бонусы</button>
+    <div class="top-actions">
+      <button id="notifToggleBtn" class="style-trigger-btn" onclick="openNotifModal()">🔔 17:00</button>
+      <button class="style-trigger-btn" onclick="openSkinsModal()">🎨 Стиль</button>
+    </div>
   </div>
 
   <div class="tabs">
@@ -816,7 +859,7 @@
       <div id="fridgeCabinet" class="fridge-cabinet">
 
         <!-- ЗАКРЫТАЯ ДВЕРЦА -->
-        <div id="fridgeDoor" class="fridge-door" onclick="toggleDoor(true)">
+        <div id="fridgeDoor" class="fridge-door" onclick="toggleDoor()">
           <div id="fridgeHandle" class="door-handle"></div>
 
           <div class="smart-display" onclick="event.stopPropagation()">
@@ -839,22 +882,26 @@
             <div id="doorExpList" class="door-exp-list"></div>
           </div>
 
-          <div class="door-magnets-row" onclick="event.stopPropagation()">
-            <div class="polaroid-slot" onclick="triggerPhotoMagnet()">
+          <div id="magnetsPlayground" class="magnets-playground" onclick="event.stopPropagation()">
+            <div id="mag-photo" class="draggable-magnet polaroid-slot" style="left: 4px; top: 6px;">
               <div class="polaroid-pin"></div>
               <div id="polaroidPreview" class="polaroid-img">📷 Фото</div>
               <div id="polaroidCaption" class="polaroid-caption">Нажми</div>
               <input type="file" id="magnetFileInput" accept="image/*" style="display:none" onchange="handleMagnetUpload(event)" />
             </div>
 
-            <div class="sticker-note" onclick="editStickerNote(event)">
+            <div id="mag-note" class="draggable-magnet sticker-note" style="left: 102px; top: 8px;">
               <div id="stickerContent"></div>
-              <div style="font-size: 9px; color: #854d0e; margin-top: 4px;">✏️ нажми для заметки</div>
-              <div class="coffee-magnet" title="Угостить автора кофе" onclick="openCoffeeModal(event)">☕</div>
+              <div style="font-size: 9px; color: #854d0e; margin-top: 4px;">✏️ нажми • тяни магнит</div>
+            </div>
+
+            <div id="mag-coffee" class="draggable-magnet coffee-magnet-standalone" style="left: 225px; top: 102px;" title="Угостить автора кофе">
+              <span>☕</span>
+              <small>Кофе</small>
             </div>
           </div>
 
-          <div class="open-prompt">👆 Нажми на дверцу, чтобы открыть полки</div>
+          <div class="open-prompt">👆 Нажми на дверцу, чтобы открыть полки (магнитики можно двигать)</div>
         </div>
 
         <!-- ВНУТРЕННИЕ ПОЛКИ -->
@@ -906,7 +953,7 @@
     </div>
 
     <div class="close-door-bar">
-      <button class="secondary" style="flex: 1;" onclick="toggleDoor(false)">🚪 Закрыть дверцу</button>
+      <button id="doorToggleBtn" class="secondary" style="flex: 1;" onclick="toggleDoor()">🚪 Открыть дверцу</button>
       <button class="secondary" onclick="openSyncModal()">👥 Семья</button>
       <button class="secondary" onclick="openSkinsModal()">🎁 Друзья (<span id="refMiniCount">0</span>/10)</button>
     </div>
@@ -969,6 +1016,58 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА: НАСТРОЙКИ УВЕДОМЛЕНИЙ БОТА -->
+  <div id="notifModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-weight: 800; font-size: 17px; margin-bottom: 4px;">🔔 Уведомления от бота</div>
+      <p style="font-size: 12px; color: var(--hint); margin-bottom: 12px;">
+        Настрой, о чём и во сколько <strong>@v_holodilnike_bot</strong> должен напомнить тебе по дороге домой.
+      </p>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size: 13px; font-weight: 700;">🔔 Все уведомления</div>
+          <div style="font-size: 11px; color: var(--hint);">Главный выключатель напоминаний</div>
+        </div>
+        <input type="checkbox" id="notifMasterCheck" style="width: 20px; height: 20px;" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size: 13px; font-weight: 700;">⭐ Постоянные продукты (по дороге домой)</div>
+          <div style="font-size: 11px; color: var(--hint);">Напомнит, если базовые продукты закончились или их осталось мало (≤2 шт / ≤300 г)</div>
+        </div>
+        <input type="checkbox" id="notifEssentialCheck" style="width: 20px; height: 20px;" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size: 13px; font-weight: 700;">⏳ Истекающие сроки годности</div>
+          <div style="font-size: 11px; color: var(--hint);">Предупредит за 1–2 дня до порчи продуктов</div>
+        </div>
+        <input type="checkbox" id="notifExpiryCheck" style="width: 20px; height: 20px;" />
+      </div>
+
+      <div style="background: var(--bg); padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;">
+        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px;">⏰ В какое время присылать (по твоему времени):</label>
+        <select id="notifHourSelect">
+          <option value="9">09:00 — Утром</option>
+          <option value="12">12:00 — В обед</option>
+          <option value="16">16:00 — Перед выходом с работы</option>
+          <option value="17" selected>17:00 — По дороге домой (16:30–17:30)</option>
+          <option value="18">18:00 — Вечером после работы</option>
+          <option value="19">19:00 — К ужину</option>
+          <option value="20">20:00 — Поздним вечером</option>
+        </select>
+      </div>
+
+      <div class="row" style="margin-bottom: 0;">
+        <button class="secondary" style="flex: 1;" onclick="closeModal('notifModal')">Отмена</button>
+        <button class="primary" style="flex: 1;" onclick="saveNotifSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- МОДАЛКА: СТИЛИ, СТРИК, РЕФЕРАЛКА И КОНСТРУКТОР -->
   <div id="skinsModal" class="modal-overlay">
     <div class="modal-box">
@@ -1018,7 +1117,6 @@
         <button class="secondary" style="padding: 5px 9px; font-size: 12px;" onclick="openBarcodeScanner()">📷 Штрихкод</button>
       </div>
 
-      <!-- Фильтр категорий + быстрый поиск по 100+ продуктам -->
       <div class="cat-pills" id="foodCatPills"></div>
       <div class="row" style="margin-bottom: 6px;">
         <input type="text" id="presetSearchInput" placeholder="🔍 Быстрый поиск (икра, шпроты, творог...)" oninput="renderPresetGrid()" style="padding: 7px 10px; font-size: 12px;" />
@@ -1125,8 +1223,9 @@
     <div class="modal-box">
       <div style="font-weight: 800; font-size: 16px; margin-bottom: 6px;">👥 Общий холодильник</div>
       <p style="font-size: 12px; color: var(--hint); margin-bottom: 10px;">
-        Синхронизация полок, календаря и корзины покупок на нескольких телефонах.
+        Создай код семьи и отправь близким в <strong>@v_holodilnike_bot</strong> — полки, календарь и корзина покупок будут общими.
       </p>
+
       <div id="syncInactive">
         <button class="primary" style="width: 100%; margin-bottom: 8px;" onclick="createFamilyRoom()">✨ Создать код семьи</button>
         <div class="row" style="margin-bottom: 0;">
@@ -1134,13 +1233,17 @@
           <button class="secondary" onclick="joinFamilyRoom()">Войти</button>
         </div>
       </div>
+
       <div id="syncActive" class="hidden">
-        <div style="background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 13px;">
-          🟢 Код комнаты: <strong id="activeRoomLabel"></strong>
+        <div style="background: var(--bg); padding: 12px; border-radius: 10px; margin-bottom: 10px; text-align: center;">
+          <div style="font-size: 11px; color: var(--hint);">🟢 Общий холодильник активен! Код семьи:</div>
+          <div id="activeRoomLabel" style="font-size: 22px; font-weight: 900; letter-spacing: 2px; margin: 4px 0;"></div>
+          <button class="secondary" style="padding: 4px 10px; font-size: 11px;" onclick="copyRoomCode()">📋 Скопировать код</button>
         </div>
-        <button class="primary" style="width: 100%; margin-bottom: 8px;" onclick="shareFamilyRoom()">📤 Отправить ссылку в Telegram</button>
+        <button class="primary" style="width: 100%; margin-bottom: 8px;" onclick="shareFamilyRoom()">📤 Отправить приглашение в Telegram</button>
         <button class="secondary" style="width: 100%;" onclick="leaveFamilyRoom()">Отключиться</button>
       </div>
+
       <button class="secondary" style="width: 100%; margin-top: 8px;" onclick="closeModal('syncModal')">Закрыть</button>
     </div>
   </div>
@@ -1161,19 +1264,19 @@
   </div>
 
   <script>
-    const BOT_USERNAME = "delezhka_split_bot";
+    const BOT_USERNAME = "v_holodilnike_bot";
 
     let db = null;
     try {
       if (window.firebase) {
         const firebaseConfig = {
-          apiKey: "AIzaSyBu03V14eo4Bnls6O8Cm22lqRVHCtvKJjk",
-          authDomain: "delezhka-152f1.firebaseapp.com",
-          databaseURL: "https://delezhka-152f1-default-rtdb.firebaseio.com",
-          projectId: "delezhka-152f1",
-          storageBucket: "delezhka-152f1.firebasestorage.app",
-          messagingSenderId: "684418354669",
-          appId: "1:684418354669:web:bc7f0926c687fac1fe2be4"
+          apiKey: "AIzaSyCn0vAXuTsz3c8e_6rFvoYi3v65XNflRTc",
+          authDomain: "holodos-a5f72.firebaseapp.com",
+          databaseURL: "https://holodos-a5f72-default-rtdb.europe-west1.firebasedatabase.app",
+          projectId: "holodos-a5f72",
+          storageBucket: "holodos-a5f72.firebasestorage.app",
+          messagingSenderId: "558883225349",
+          appId: "1:558883225349:web:48b776794cc067a685416c"
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
@@ -1185,7 +1288,8 @@
       try { tg.ready(); tg.expand(); } catch (e) {}
     }
 
-    const myUserId = String(tg?.initDataUnsafe?.user?.id || localStorage.getItem('fridge_uid') || ('u_' + Math.random().toString(36).substring(2, 9)));
+    const tgUserId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : null;
+    const myUserId = String(tgUserId || localStorage.getItem('fridge_uid') || ('u_' + Math.random().toString(36).substring(2, 9)));
     localStorage.setItem('fridge_uid', myUserId);
 
     const SKINS = [
@@ -1209,9 +1313,7 @@
       { id: 'freezer', label: '❄️ Морозилка' }
     ];
 
-    // Расширенный каталог 100+ продуктов с реалистичными сроками годности и сроками после вскрытия
     const PRESETS = [
-      // База (обязательная полка)
       { cat: 'base', emoji: '🥛', name: 'Молоко', shelf: 'essential', days: 7, openDays: 3, trackOpen: true, qty: '1 л' },
       { cat: 'base', emoji: '🥚', name: 'Яйца', shelf: 'essential', days: 20, openDays: 20, trackOpen: false, qty: '10 шт' },
       { cat: 'base', emoji: '🍞', name: 'Хлеб', shelf: 'essential', days: 4, openDays: 4, trackOpen: false, qty: '1 шт' },
@@ -1225,7 +1327,6 @@
       { cat: 'base', emoji: '🧅', name: 'Лук репчатый', shelf: 'essential', days: 30, openDays: 30, trackOpen: false, qty: '1 кг' },
       { cat: 'base', emoji: '🧄', name: 'Чеснок', shelf: 'essential', days: 30, openDays: 30, trackOpen: false, qty: '2 головки' },
 
-      // Молочка и сыры
       { cat: 'dairy', emoji: '🥛', name: 'Кефир / Ряженка', shelf: 'top', days: 7, openDays: 2, trackOpen: true, qty: '1 л' },
       { cat: 'dairy', emoji: '🍶', name: 'Сливки', shelf: 'top', days: 10, openDays: 3, trackOpen: true, qty: '500 мл' },
       { cat: 'dairy', emoji: '🥣', name: 'Творог', shelf: 'top', days: 5, openDays: 2, trackOpen: true, qty: '2 пачки' },
@@ -1237,7 +1338,6 @@
       { cat: 'dairy', emoji: '🧀', name: 'Сыр с плесенью', shelf: 'top', days: 14, openDays: 5, trackOpen: true, qty: '120 г' },
       { cat: 'dairy', emoji: '🥫', name: 'Сгущёнка', shelf: 'top', days: 90, openDays: 14, trackOpen: true, qty: '1 банка' },
 
-      // Мясо, птица, колбасы и рыба
       { cat: 'meat', emoji: '🍗', name: 'Курица (филе/бёдра)', shelf: 'mid', days: 3, openDays: 2, trackOpen: true, qty: '1 кг' },
       { cat: 'meat', emoji: '🦃', name: 'Индейка', shelf: 'mid', days: 3, openDays: 2, trackOpen: true, qty: '800 г' },
       { cat: 'meat', emoji: '🥩', name: 'Свинина / Говядина', shelf: 'mid', days: 3, openDays: 2, trackOpen: true, qty: '1 кг' },
@@ -1254,7 +1354,6 @@
       { cat: 'meat', emoji: '🍲', name: 'Суп / Борщ', shelf: 'mid', days: 3, openDays: 3, trackOpen: false, qty: '1 кастр.' },
       { cat: 'meat', emoji: '🍛', name: 'Готовый ужин / Плов', shelf: 'mid', days: 3, openDays: 3, trackOpen: false, qty: '1 конт.' },
 
-      // Овощи, фрукты, зелень, ягоды
       { cat: 'veggie', emoji: '🍅', name: 'Помидоры', shelf: 'veggie', days: 5, openDays: 5, trackOpen: false, qty: '600 г' },
       { cat: 'veggie', emoji: '🥒', name: 'Огурцы', shelf: 'veggie', days: 5, openDays: 5, trackOpen: false, qty: '500 г' },
       { cat: 'veggie', emoji: '🫑', name: 'Перец болгарский', shelf: 'veggie', days: 7, openDays: 7, trackOpen: false, qty: '3 шт' },
@@ -1273,7 +1372,6 @@
       { cat: 'veggie', emoji: '🍓', name: 'Клубника / Ягоды', shelf: 'veggie', days: 3, openDays: 3, trackOpen: false, qty: '300 г' },
       { cat: 'veggie', emoji: '🍐', name: 'Груши / Киви', shelf: 'veggie', days: 7, openDays: 7, trackOpen: false, qty: '500 г' },
 
-      // Застолье, консервы, закуски и соусы
       { cat: 'party', emoji: '🥫', name: 'Майонез', shelf: 'mid', days: 60, openDays: 21, trackOpen: true, qty: '1 пачка' },
       { cat: 'party', emoji: '🍅', name: 'Кетчуп / Томат. паста', shelf: 'mid', days: 90, openDays: 21, trackOpen: true, qty: '1 шт' },
       { cat: 'party', emoji: '🌶️', name: 'Горчица / Хрен / Аджика', shelf: 'mid', days: 90, openDays: 30, trackOpen: true, qty: '1 банка' },
@@ -1288,7 +1386,6 @@
       { cat: 'party', emoji: '🍰', name: 'Торт / Пирожные', shelf: 'top', days: 4, openDays: 4, trackOpen: false, qty: '1 шт' },
       { cat: 'party', emoji: '🍫', name: 'Шоколад / Конфеты', shelf: 'top', days: 90, openDays: 90, trackOpen: false, qty: '1 шт' },
 
-      // Напитки
       { cat: 'drinks', emoji: '🧃', name: 'Сок / Морс', shelf: 'top', days: 90, openDays: 3, trackOpen: true, qty: '1 л' },
       { cat: 'drinks', emoji: '🥤', name: 'Кола / Лимонад', shelf: 'top', days: 120, openDays: 4, trackOpen: true, qty: '1.5 л' },
       { cat: 'drinks', emoji: '💧', name: 'Вода минеральная', shelf: 'top', days: 180, openDays: 7, trackOpen: true, qty: '1.5 л' },
@@ -1296,7 +1393,6 @@
       { cat: 'drinks', emoji: '🥂', name: 'Игристое / Вино', shelf: 'top', days: 365, openDays: 3, trackOpen: true, qty: '1 бут.' },
       { cat: 'drinks', emoji: '⚡', name: 'Энергетик / Холодный чай', shelf: 'top', days: 120, openDays: 2, trackOpen: true, qty: '2 б.' },
 
-      // Морозилка
       { cat: 'freezer', emoji: '🥟', name: 'Пельмени / Вареники', shelf: 'freezer', days: 90, openDays: 90, trackOpen: false, qty: '1 пачка' },
       { cat: 'freezer', emoji: '🥟', name: 'Хинкали / Манты', shelf: 'freezer', days: 90, openDays: 90, trackOpen: false, qty: '1 пачка' },
       { cat: 'freezer', emoji: '🍗', name: 'Наггетсы / Котлеты зам.', shelf: 'freezer', days: 60, openDays: 60, trackOpen: false, qty: '1 уп.' },
@@ -1317,9 +1413,7 @@
       { id: 'salad', label: '🥗 Салаты и застолье' }
     ];
 
-    // Огромная база повседневных и праздничных рецептов (35+ блюд)
     const RECIPES_DB = [
-      // Завтраки
       { cat: 'breakfast', title: '🍳 Омлет с сыром и помидорами', needs: ['яйца', 'молоко', 'сыр', 'помидоры'] },
       { cat: 'breakfast', title: '🥓 Яичница с беконом / колбасой и зеленью', needs: ['яйца', 'бекон', 'колбаса', 'зелень'] },
       { cat: 'breakfast', title: '🥪 Горячие бутерброды в духовке', needs: ['хлеб', 'батон', 'сыр', 'колбаса', 'майонез'] },
@@ -1329,7 +1423,6 @@
       { cat: 'breakfast', title: '🥑 Тосты с авокадо, яйцом и красной рыбой', needs: ['хлеб', 'авокадо', 'яйца', 'рыба'] },
       { cat: 'breakfast', title: '🥣 Творог со сметаной и ягодами / бананом', needs: ['творог', 'сметана', 'бананы', 'клубника'] },
 
-      // Супы
       { cat: 'soup', title: '🍲 Классический борщ', needs: ['мясо', 'говядина', 'капуста', 'картошка', 'морковь', 'лук'] },
       { cat: 'soup', title: '🍗 Куриный суп с картошкой и зеленью', needs: ['курица', 'картошка', 'морковь', 'лук', 'зелень'] },
       { cat: 'soup', title: '🥩 Сборная мясная солянка', needs: ['колбаса', 'сосиски', 'огурцы маринованные', 'оливки', 'лимон'] },
@@ -1337,7 +1430,6 @@
       { cat: 'soup', title: '🍄 Сливочный суп с шампиньонами', needs: ['шампиньоны', 'сливки', 'картошка', 'лук', 'сыр'] },
       { cat: 'soup', title: '🐟 Быстрая уха из рыбы', needs: ['рыба', 'картошка', 'морковь', 'лук', 'зелень'] },
 
-      // Второе
       { cat: 'main', title: '🍗 Курица с картошкой в духовке', needs: ['курица', 'картошка', 'чеснок', 'майонез'] },
       { cat: 'main', title: '🥩 Жареное мясо с луком и гарниром', needs: ['свинина', 'говядина', 'лук', 'картошка'] },
       { cat: 'main', title: '🍄 Жареная картошка с шампиньонами и луком', needs: ['картошка', 'шампиньоны', 'лук', 'масло'] },
@@ -1350,8 +1442,7 @@
       { cat: 'main', title: '🐟 Запечённая рыба с лимоном и овощами', needs: ['рыба', 'лимон', 'помидоры', 'сыр'] },
       { cat: 'main', title: '🌭 Сосиски с картофельным пюре и горошком', needs: ['сосиски', 'картошка', 'молоко', 'горошек'] },
 
-      // Салаты и застолье
-      { cat: 'salad', title: '🥗 Тот самый Оливье (без морковки!)', needs: ['картошка', 'колбаса', 'яйца', 'лук', 'огурцы маринованные', 'горошек', 'майонез'] },
+      { cat: 'salad', title: '🥗 Оливье домашний (без морковки)', needs: ['картошка', 'колбаса', 'яйца', 'лук', 'огурцы маринованные', 'горошек', 'майонез'] },
       { cat: 'salad', title: '🦀 Крабовый салат с кукурузой', needs: ['крабовые палочки', 'яйца', 'кукуруза', 'огурцы', 'майонез'] },
       { cat: 'salad', title: '🥬 Салат Цезарь с курицей и сухариками', needs: ['курица', 'салат', 'помидоры', 'сыр', 'батон'] },
       { cat: 'salad', title: '🇬🇷 Греческий салат с брынзой и оливками', needs: ['помидоры', 'огурцы', 'перец', 'оливки', 'моцарелла'] },
@@ -1363,6 +1454,7 @@
       { cat: 'salad', title: '🥖 Брускетты с творожным сыром и рыбой', needs: ['багет', 'творожный сыр', 'рыба', 'огурцы'] }
     ];
 
+    let isDoorOpen = false;
     let selectedItemId = null;
     let activeFoodCat = 'all';
     let activeRecipeCat = 'all';
@@ -1372,14 +1464,27 @@
     let calCurrentDate = new Date();
     let calSelectedDateStr = toDateStr(new Date());
 
+    // Определяем часовой пояс телефона в часах от UTC (например, Самара +4, Москва +3)
+    const userTzOffsetHours = Math.round(-new Date().getTimezoneOffset() / 60);
+
     let userMeta = {
       streak: 1,
       lastVisit: '',
       activeSkin: 'default',
       referralsCount: 0,
+      notificationsEnabled: true,
+      notifyEssential: true,
+      notifyExpiry: true,
+      notifyHour: 17,
+      tzOffset: userTzOffsetHours,
       magnetPhoto: '',
       magnetCaption: 'Наш холодос',
-      customColors: { c1: '#e0e7ff', c2: '#c7d2fe', border: '#4f46e5' }
+      customColors: { c1: '#e0e7ff', c2: '#c7d2fe', border: '#4f46e5' },
+      magnetPositions: {
+        'mag-photo': { left: 4, top: 6 },
+        'mag-note': { left: 102, top: 8 },
+        'mag-coffee': { left: 225, top: 102 }
+      }
     };
 
     let state = {
@@ -1424,15 +1529,19 @@
       setInterval(updateDoorClock, 15000);
 
       loadUserMeta();
+      userMeta.tzOffset = userTzOffsetHours;
       updateDailyStreak();
       processStartParams();
       applyActiveSkin();
+      initDraggableMagnets();
+      updateNotifButtonUI();
 
       loadLocal();
-      if (!state.items.length && !localStorage.getItem('fridge_v4_init')) {
+      if (!state.items.length && !localStorage.getItem('fridge_v9_init')) {
         seedDemoItems();
       }
       renderAll();
+      syncUserNotificationProfile();
 
       if (roomId && db) {
         connectRoom(roomId);
@@ -1442,15 +1551,69 @@
 
     function loadUserMeta() {
       try {
-        const raw = localStorage.getItem('fridge_user_meta_v1');
-        if (raw) userMeta = { ...userMeta, ...JSON.parse(raw) };
+        const raw = localStorage.getItem('fridge_user_meta_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userMeta = {
+            ...userMeta,
+            ...parsed,
+            magnetPositions: { ...userMeta.magnetPositions, ...(parsed.magnetPositions || {}) }
+          };
+        }
       } catch (e) {}
     }
 
     function saveUserMeta() {
-      localStorage.setItem('fridge_user_meta_v1', JSON.stringify(userMeta));
+      localStorage.setItem('fridge_user_meta_v3', JSON.stringify(userMeta));
       document.getElementById('streakBadge').textContent = `🔥 ${userMeta.streak} дн. подряд`;
       document.getElementById('refMiniCount').textContent = userMeta.referralsCount;
+      updateNotifButtonUI();
+    }
+
+    function updateNotifButtonUI() {
+      const btn = document.getElementById('notifToggleBtn');
+      if (!btn) return;
+      if (!userMeta.notificationsEnabled) {
+        btn.textContent = '🔕 Выкл';
+      } else {
+        const hh = String(userMeta.notifyHour ?? 17).padStart(2, '0');
+        btn.textContent = `🔔 ${hh}:00`;
+      }
+    }
+
+    function openNotifModal() {
+      document.getElementById('notifMasterCheck').checked = !!userMeta.notificationsEnabled;
+      document.getElementById('notifEssentialCheck').checked = userMeta.notifyEssential !== false;
+      document.getElementById('notifExpiryCheck').checked = userMeta.notifyExpiry !== false;
+      document.getElementById('notifHourSelect').value = String(userMeta.notifyHour ?? 17);
+      document.getElementById('notifModal').style.display = 'flex';
+    }
+
+    function saveNotifSettings() {
+      userMeta.notificationsEnabled = document.getElementById('notifMasterCheck').checked;
+      userMeta.notifyEssential = document.getElementById('notifEssentialCheck').checked;
+      userMeta.notifyExpiry = document.getElementById('notifExpiryCheck').checked;
+      userMeta.notifyHour = parseInt(document.getElementById('notifHourSelect').value, 10) || 17;
+      userMeta.tzOffset = userTzOffsetHours;
+      saveUserMeta();
+      syncUserNotificationProfile();
+      closeModal('notifModal');
+    }
+
+    // Синхронизируем профиль уведомлений, продукты и корзину в Firebase для бота
+    function syncUserNotificationProfile() {
+      if (!db || !tgUserId) return;
+      db.ref('fridge_users/' + tgUserId).update({
+        enabled: !!userMeta.notificationsEnabled,
+        notifyEssential: userMeta.notifyEssential !== false,
+        notifyExpiry: userMeta.notifyExpiry !== false,
+        notifyHour: userMeta.notifyHour ?? 17,
+        tzOffset: userMeta.tzOffset ?? userTzOffsetHours,
+        roomId: roomId || null,
+        items: state.items || [],
+        shopping: state.shopping || [],
+        updatedAt: Date.now()
+      }).catch(() => {});
     }
 
     function updateDailyStreak() {
@@ -1499,13 +1662,13 @@
         { id: 7, emoji: '🥟', name: 'Пельмени', shelf: 'freezer', qty: '1 пачка', expiryDate: addDaysToDateStr(60), trackOpen: false, isOpen: false, openDays: 60 }
       ];
       state.shopping = [{ id: 101, name: '🧈 Масло сливочное', done: false }];
-      localStorage.setItem('fridge_v4_init', '1');
+      localStorage.setItem('fridge_v9_init', '1');
       saveState();
     }
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem('fridge_state_v4');
+        const raw = localStorage.getItem('fridge_state_v9');
         if (raw) {
           const parsed = JSON.parse(raw);
           state.items = parsed.items || [];
@@ -1516,14 +1679,137 @@
     }
 
     function saveState() {
-      localStorage.setItem('fridge_state_v4', JSON.stringify(state));
+      localStorage.setItem('fridge_state_v9', JSON.stringify(state));
       renderAll();
+      syncUserNotificationProfile();
       if (roomId && roomRef && db) {
-        roomRef.set(state);
+        roomRef.set(state).catch(err => {
+          console.warn("Firebase write error:", err);
+        });
       }
     }
 
-    // --- СКИНЫ И МАГНИТИКИ ---
+    // --- ПЕРЕТАСКИВАНИЕ МАГНИТИКОВ ---
+    function initDraggableMagnets() {
+      const playground = document.getElementById('magnetsPlayground');
+      const configs = [
+        { id: 'mag-photo', onTap: () => triggerPhotoMagnet() },
+        { id: 'mag-note', onTap: () => editStickerNote() },
+        { id: 'mag-coffee', onTap: () => openCoffeeModal() }
+      ];
+
+      configs.forEach(cfg => {
+        const el = document.getElementById(cfg.id);
+        const savedPos = userMeta.magnetPositions[cfg.id];
+        if (savedPos) {
+          el.style.left = savedPos.left + 'px';
+          el.style.top = savedPos.top + 'px';
+        }
+
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = false;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = parseFloat(el.style.left) || 0;
+          origTop = parseFloat(el.style.top) || 0;
+          el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!el.hasPointerCapture(e.pointerId)) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+
+          const maxLeft = Math.max(0, playground.clientWidth - el.offsetWidth);
+          const maxTop = Math.max(0, playground.clientHeight - el.offsetHeight);
+          const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + dx));
+          const nextTop = Math.min(maxTop, Math.max(0, origTop + dy));
+
+          el.style.left = nextLeft + 'px';
+          el.style.top = nextTop + 'px';
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (!el.hasPointerCapture(e.pointerId)) return;
+          el.releasePointerCapture(e.pointerId);
+          if (moved) {
+            userMeta.magnetPositions[cfg.id] = {
+              left: parseFloat(el.style.left) || 0,
+              top: parseFloat(el.style.top) || 0
+            };
+            saveUserMeta();
+          } else {
+            cfg.onTap();
+          }
+        });
+      });
+    }
+
+    function toggleDoor(forceState) {
+      if (typeof forceState === 'boolean') {
+        isDoorOpen = forceState;
+      } else {
+        isDoorOpen = !isDoorOpen;
+      }
+      document.getElementById('fridgeDoor').classList.toggle('open', isDoorOpen);
+      const btn = document.getElementById('doorToggleBtn');
+      btn.textContent = isDoorOpen ? '🚪 Закрыть дверцу' : '🚪 Открыть дверцу';
+    }
+
+    function editStickerNote() {
+      const updated = prompt('Заметка на дверце холодильника:', state.note);
+      if (updated !== null) {
+        state.note = updated.trim() || 'Всё под контролем 👍';
+        saveState();
+      }
+    }
+
+    function triggerPhotoMagnet() {
+      document.getElementById('magnetFileInput').click();
+    }
+
+    function handleMagnetUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 160;
+          canvas.height = 160;
+          canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
+          userMeta.magnetPhoto = canvas.toDataURL('image/jpeg', 0.75);
+          const cap = prompt('Подпись на магнитике:', userMeta.magnetCaption) || 'Мы ❤️';
+          userMeta.magnetCaption = cap.slice(0, 16);
+          saveUserMeta();
+          renderPolaroid();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPolaroid() {
+      const prevEl = document.getElementById('polaroidPreview');
+      const capEl = document.getElementById('polaroidCaption');
+      if (userMeta.magnetPhoto) {
+        prevEl.innerHTML = `<img src="${userMeta.magnetPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:2px;" />`;
+        capEl.textContent = userMeta.magnetCaption;
+      } else {
+        prevEl.textContent = '📷 Фото';
+        capEl.textContent = 'Магнитик';
+      }
+    }
+
+    function openCoffeeModal() {
+      document.getElementById('coffeeModal').style.display = 'flex';
+    }
+
     function applyActiveSkin() {
       document.body.className = '';
       const cab = document.getElementById('fridgeCabinet');
@@ -1594,63 +1880,6 @@
       else window.open(shareUrl, '_blank');
     }
 
-    function triggerPhotoMagnet() {
-      document.getElementById('magnetFileInput').click();
-    }
-
-    function handleMagnetUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          canvas.width = 160;
-          canvas.height = 160;
-          canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
-          userMeta.magnetPhoto = canvas.toDataURL('image/jpeg', 0.75);
-          const cap = prompt('Подпись на магнитике:', userMeta.magnetCaption) || 'Мы ❤️';
-          userMeta.magnetCaption = cap.slice(0, 16);
-          saveUserMeta();
-          renderPolaroid();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function renderPolaroid() {
-      const prevEl = document.getElementById('polaroidPreview');
-      const capEl = document.getElementById('polaroidCaption');
-      if (userMeta.magnetPhoto) {
-        prevEl.innerHTML = `<img src="${userMeta.magnetPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:2px;" />`;
-        capEl.textContent = userMeta.magnetCaption;
-      } else {
-        prevEl.textContent = '📷 Фото';
-        capEl.textContent = 'Магнитик';
-      }
-    }
-
-    function openCoffeeModal(event) {
-      event.stopPropagation();
-      document.getElementById('coffeeModal').style.display = 'flex';
-    }
-
-    // --- ИНТЕРФЕЙС ---
-    function toggleDoor(open) {
-      document.getElementById('fridgeDoor').classList.toggle('open', open);
-    }
-
-    function editStickerNote(event) {
-      event.stopPropagation();
-      const updated = prompt('Заметка на дверце холодильника:', state.note);
-      if (updated !== null) {
-        state.note = updated.trim() || 'Всё под контролем 👍';
-        saveState();
-      }
-    }
-
     function switchTab(tab) {
       ['fridge', 'calendar', 'shop', 'recipes'].forEach(t => {
         const viewId = 'view' + t.charAt(0).toUpperCase() + t.slice(1);
@@ -1662,7 +1891,6 @@
       if (tab === 'recipes') renderRecipes();
     }
 
-    // --- КАТАЛОГ И ДОБАВЛЕНИЕ ПРОДУКТОВ ---
     function openAddModal(shelf) {
       activeFoodCat = 'all';
       document.getElementById('presetSearchInput').value = '';
@@ -1848,14 +2076,18 @@
       if (addToShop) {
         const exists = state.shopping.some(s => s.name.toLowerCase().includes(item.name.toLowerCase()));
         if (!exists) {
-          state.shopping.push({ id: Date.now(), name: `${item.emoji} ${item.name}`, done: false });
+          state.shopping.push({
+            id: Date.now(),
+            name: `${item.emoji} ${item.name}`,
+            isEssential: item.shelf === 'essential',
+            done: false
+          });
         }
       }
       closeModal('itemActionModal');
       saveState();
     }
 
-    // --- РАСШИРЕННЫЙ РАСПОЗНАВАТЕЛЬ ШТРИХКОДОВ ---
     function openBarcodeScanner() {
       document.getElementById('barcodeModal').style.display = 'flex';
       document.getElementById('barcodeStatus').textContent = '';
@@ -2002,7 +2234,6 @@
       } catch (e) {}
     }
 
-    // --- КАЛЕНДАРЬ ---
     function changeCalMonth(delta) {
       calCurrentDate.setMonth(calCurrentDate.getMonth() + delta);
       renderCalendar();
@@ -2064,12 +2295,11 @@
       }
     }
 
-    // --- КОРЗИНА ПОКУПОК ---
     function addShopItem() {
       const input = document.getElementById('shopInput');
       const name = input.value.trim();
       if (!name) return;
-      state.shopping.push({ id: Date.now(), name, done: false });
+      state.shopping.push({ id: Date.now(), name, isEssential: false, done: false });
       input.value = '';
       saveState();
     }
@@ -2095,23 +2325,36 @@
       alert('Список скопирован!');
     }
 
-    // --- СЕМЕЙНАЯ СИНХРОНИЗАЦИЯ ---
-    function openSyncModal() {
+    function updateSyncModalUI() {
       document.getElementById('syncInactive').classList.toggle('hidden', !!roomId);
       document.getElementById('syncActive').classList.toggle('hidden', !roomId);
-      if (roomId) document.getElementById('activeRoomLabel').textContent = roomId;
+      if (roomId) {
+        document.getElementById('activeRoomLabel').textContent = roomId;
+      }
+    }
+
+    function openSyncModal() {
+      updateSyncModalUI();
       document.getElementById('syncModal').style.display = 'flex';
     }
 
     function createFamilyRoom() {
       if (!db) {
-        alert('Синхронизация заработает сразу после заливки на GitHub Pages.');
+        alert('База данных не подключена.');
         return;
       }
       const code = Math.random().toString(36).substring(2, 7).toUpperCase();
       roomId = code;
       localStorage.setItem('fridge_room_id', code);
-      db.ref('fridges/' + code).set(state).then(() => connectRoom(code));
+      updateSyncModalUI();
+      syncUserNotificationProfile();
+
+      db.ref('fridges/' + code).set(state).then(() => {
+        connectRoom(code);
+      }).catch(err => {
+        alert('Ошибка записи в Firebase! Проверь вкладку Rules в проекте holodos-a5f72.');
+        console.error(err);
+      });
     }
 
     function joinFamilyRoom() {
@@ -2120,6 +2363,8 @@
       if (!code) return;
       roomId = code;
       localStorage.setItem('fridge_room_id', code);
+      updateSyncModalUI();
+      syncUserNotificationProfile();
       connectRoom(code);
     }
 
@@ -2129,18 +2374,21 @@
       roomRef = db.ref('fridges/' + code);
       roomRef.on('value', snap => {
         const data = snap.val();
-        if (!data) {
-          leaveFamilyRoom();
-          return;
-        }
+        if (!data) return;
         state.items = data.items || [];
         state.shopping = data.shopping || [];
         state.note = data.note || '';
-        localStorage.setItem('fridge_state_v4', JSON.stringify(state));
-        openSyncModal();
-        closeModal('syncModal');
+        localStorage.setItem('fridge_state_v9', JSON.stringify(state));
+        updateSyncModalUI();
         renderAll();
+        syncUserNotificationProfile();
       });
+    }
+
+    function copyRoomCode() {
+      if (!roomId) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(roomId);
+      alert(`Код семьи ${roomId} скопирован!`);
     }
 
     function shareFamilyRoom() {
@@ -2158,14 +2406,15 @@
       roomId = null;
       localStorage.removeItem('fridge_room_id');
       loadLocal();
+      updateSyncModalUI();
       renderAll();
+      syncUserNotificationProfile();
     }
 
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
     }
 
-    // --- РЕНДЕР ---
     function renderAll() {
       renderPolaroid();
       renderDoorExpiring();
