@@ -844,7 +844,7 @@
       margin: 10px 0;
     }
 
-    /* Видоискатель камеры для OCR даты */
+    /* Видоискатель камеры для OCR даты через Html5Qrcode */
     .ocr-camera-box {
       position: relative;
       width: 100%;
@@ -852,11 +852,16 @@
       overflow: hidden;
       background: #000;
       margin: 10px 0;
+      min-height: 220px;
     }
 
-    .ocr-camera-box video {
+    #ocr-reader {
       width: 100%;
-      max-height: 280px;
+    }
+
+    #ocr-reader video {
+      width: 100% !important;
+      height: auto !important;
       object-fit: cover;
       display: block;
     }
@@ -865,12 +870,13 @@
       position: absolute;
       left: 12%;
       right: 12%;
-      top: 36%;
-      bottom: 36%;
+      top: 34%;
+      bottom: 34%;
       border: 2.5px dashed #38bdf8;
       border-radius: 10px;
       box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
       pointer-events: none;
+      z-index: 5;
     }
 
     .hidden { display: none !important; }
@@ -1244,7 +1250,7 @@
     <div class="modal-box" style="text-align: center;">
       <div style="font-weight: 800; font-size: 16px;">📸 Наведи рамку на дату годности</div>
       <div class="ocr-camera-box">
-        <video id="ocrVideo" autoplay playsinline muted></video>
+        <div id="ocr-reader"></div>
         <div class="ocr-target-frame"></div>
       </div>
       <div id="ocrCameraStatus" style="font-size: 12px; color: var(--btn); margin-bottom: 8px;">Помести цифры даты в рамку и нажми кнопку ниже</div>
@@ -1545,7 +1551,7 @@
     let roomId = localStorage.getItem('fridge_room_id') || null;
     let roomRef = null;
     let html5BarcodeScanner = null;
-    let ocrCameraStream = null;
+    let html5OcrScanner = null;
     let calCurrentDate = new Date();
     let calSelectedDateStr = toDateStr(new Date());
     let lastScannedBarcode = null;
@@ -1622,7 +1628,7 @@
       updateNotifButtonUI();
 
       loadLocal();
-      if (!state.items.length && !localStorage.getItem('fridge_v11_init')) {
+      if (!state.items.length && !localStorage.getItem('fridge_v12_init')) {
         seedDemoItems();
       }
       renderAll();
@@ -1746,7 +1752,7 @@
         { id: 7, emoji: '🥟', name: 'Пельмени', shelf: 'freezer', qty: '1 пачка', expiryDate: addDaysToDateStr(60), closedExpiryDate: addDaysToDateStr(60), trackOpen: false, isOpen: false, openedDate: null, openDays: 60 }
       ];
       state.shopping = [{ id: 101, name: '🧈 Масло сливочное', isEssential: true, done: false }];
-      localStorage.setItem('fridge_v11_init', '1');
+      localStorage.setItem('fridge_v12_init', '1');
       saveState();
     }
 
@@ -1858,7 +1864,6 @@
       document.getElementById('magnetFileInput').click();
     }
 
-    // Обрезка фото по центру в квадрат (замостить без растяжения)
     function handleMagnetUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1984,7 +1989,6 @@
       if (tab === 'recipes') renderRecipes();
     }
 
-    // --- ПЛАШКА РЕЗУЛЬТАТА СКАНИРОВАНИЯ ---
     function showScannedBanner(text, isNewCode = false) {
       const banner = document.getElementById('scannedBanner');
       const textEl = document.getElementById('scannedBannerText');
@@ -2282,7 +2286,7 @@
     function closeBarcodeScanner() {
       document.getElementById('barcodeModal').style.display = 'none';
       if (html5BarcodeScanner) {
-        html5BarcodeScanner.stop().catch(() => {});
+        html5BarcodeScanner.stop().then(() => html5BarcodeScanner.clear()).catch(() => {});
         html5BarcodeScanner = null;
       }
     }
@@ -2308,7 +2312,6 @@
       const statusEl = document.getElementById('barcodeStatus');
       statusEl.textContent = '⏳ Ищем товар по базам...';
 
-      // 1. Локальный кэш
       try {
         const localCache = JSON.parse(localStorage.getItem('barcode_cache_v3') || '{}');
         if (localCache[cleanCode]) {
@@ -2318,7 +2321,6 @@
         }
       } catch (e) {}
 
-      // 2. Общая краудсорс-база в Firebase
       if (db) {
         try {
           const snap = await db.ref('global_barcodes/' + cleanCode).get();
@@ -2334,7 +2336,6 @@
         } catch (e) {}
       }
 
-      // 3. Каскад открытых API
       let foundTitle = null;
 
       try {
@@ -2369,7 +2370,6 @@
         return;
       }
 
-      // 4. Новый штрихкод — сразу закрываем камеру и даём вписать название
       closeBarcodeScanner();
       showScannedBanner(`🆕 Штрихкод ${cleanCode} новый — впиши название ниже, я запомню его для всех`, true);
       document.getElementById('foodNameInput').value = '';
@@ -2446,30 +2446,34 @@
       showScannedBanner(`✅ Найдено по штрихкоду${code ? ' ' + code : ''}: ${prod.emoji} ${prod.name}`, false);
     }
 
-    // --- ПРЯМОЙ ЗАПУСК КАМЕРЫ ДЛЯ РАСПОЗНАВАНИЯ ДАТЫ ГОДНОСТИ ---
+    // --- ЗАПУСК КАМЕРЫ ЧЕРЕЗ Html5Qrcode (ЧТОБЫ НЕ БЫЛО ЧЁРНОГО ЭКРАНА В TELEGRAM) ---
     async function openExpiryCameraModal() {
       const modal = document.getElementById('expiryCameraModal');
-      const video = document.getElementById('ocrVideo');
       const statusEl = document.getElementById('ocrCameraStatus');
       modal.style.display = 'flex';
-      statusEl.textContent = 'Помести цифры даты в рамку и нажми кнопку ниже';
+      statusEl.textContent = '⏳ Запускаем камеру...';
 
-      try {
-        ocrCameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
-          audio: false
-        });
-        video.srcObject = ocrCameraStream;
-      } catch (e) {
-        statusEl.textContent = 'Не удалось открыть камеру напрямую — выбери фото через кнопку «Из галереи»';
+      if (window.Html5Qrcode) {
+        try {
+          html5OcrScanner = new Html5Qrcode("ocr-reader");
+          await html5OcrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10 },
+            () => {},
+            () => {}
+          );
+          statusEl.textContent = 'Помести цифры даты в рамку и нажми кнопку ниже';
+        } catch (e) {
+          statusEl.textContent = 'Включи камеру в меню (⋮) вверху или загрузи фото через «Из галереи»';
+        }
       }
     }
 
     function closeExpiryCameraModal() {
       document.getElementById('expiryCameraModal').style.display = 'none';
-      if (ocrCameraStream) {
-        ocrCameraStream.getTracks().forEach(t => t.stop());
-        ocrCameraStream = null;
+      if (html5OcrScanner) {
+        html5OcrScanner.stop().then(() => html5OcrScanner.clear()).catch(() => {});
+        html5OcrScanner = null;
       }
     }
 
@@ -2497,13 +2501,12 @@
     }
 
     async function captureAndOcrExpiry() {
-      const video = document.getElementById('ocrVideo');
+      const video = document.querySelector('#ocr-reader video');
       const statusEl = document.getElementById('ocrCameraStatus');
       if (!video || !video.videoWidth) {
-        statusEl.textContent = 'Камера ещё не готова';
+        statusEl.textContent = 'Камера ещё не готова — проверь разрешение в меню (⋮)';
         return;
       }
-      // Вырезаем центральную область по рамке для максимальной точности OCR
       const canvas = document.createElement('canvas');
       const cropW = Math.floor(video.videoWidth * 0.76);
       const cropH = Math.floor(video.videoHeight * 0.32);
@@ -2511,7 +2514,9 @@
       const sy = Math.floor((video.videoHeight - cropH) / 2);
       canvas.width = cropW;
       canvas.height = cropH;
-      canvas.getContext('2d').drawImage(video, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+      const ctx = canvas.getContext('2d');
+      ctx.filter = 'contrast(145%) grayscale(100%)';
+      ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
 
       await recognizeDateFromSource(canvas, statusEl);
     }
