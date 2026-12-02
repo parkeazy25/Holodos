@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мой Холодильник — Smart Fridge</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #eef2f6);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #0f172a);
+      --hint: var(--tg-theme-hint-color, #64748b);
+      --btn: var(--tg-theme-button-color, #2563eb);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(148, 163, 184, 0.28);
+
+      --fridge-bg: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+      --fridge-border: #cbd5e1;
+      --fridge-handle: linear-gradient(90deg, #94a3b8, #cbd5e1);
+      --fridge-interior-bg: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+      --fridge-shelf: rgba(255, 255, 255, 0.92);
+    }
+
+    body.skin-mint {
+      --fridge-bg: linear-gradient(160deg, #d1fae5 0%, #a7f3d0 100%);
+      --fridge-border: #34d399;
+    }
+    body.skin-blue {
+      --fridge-bg: linear-gradient(160deg, #dbeafe 0%, #bfdbfe 100%);
+      --fridge-border: #60a5fa;
+    }
+    body.skin-dark {
+      --fridge-bg: linear-gradient(160deg, #334155 0%, #1e293b 100%);
+      --fridge-border: #0f172a;
+    }
+    body.skin-smeg {
+      --fridge-bg: linear-gradient(160deg, #fef3c7 0%, #fde68a 100%);
+      --fridge-border: #f59e0b;
+      --fridge-handle: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+    body.skin-neon {
+      --fridge-bg: linear-gradient(160deg, #1e1b4b 0%, #311042 100%);
+      --fridge-border: #ec4899;
+      --fridge-handle: linear-gradient(90deg, #06b6d4, #ec4899);
+      --fridge-interior-bg: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+      --fridge-shelf: rgba(30, 41, 59, 0.88);
+    }
+    body.skin-gold {
+      --fridge-bg: linear-gradient(145deg, #fef08a 0%, #eab308 50%, #ca8a04 100%);
+      --fridge-border: #a16207;
+      --fridge-handle: linear-gradient(90deg, #713f12, #fef08a);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 60px;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .style-trigger-btn {
+      background: var(--sec-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 4px;
+      background: var(--sec-bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 8px 2px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--hint);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+
+    .badge-count {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 8px;
+      margin-left: 2px;
+    }
+
+    /* --- КОРПУС ХОЛОДИЛЬНИКА --- */
+    .fridge-wrapper {
+      position: relative;
+      max-width: 430px;
+      margin: 0 auto;
+      perspective: 1200px;
+    }
+
+    .fridge-cabinet {
+      background: var(--fridge-bg);
+      border: 4px solid var(--fridge-border);
+      border-radius: 26px;
+      padding: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+      position: relative;
+      overflow: hidden;
+      min-height: 550px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fridge-interior {
+      background: var(--fridge-interior-bg);
+      border-radius: 18px;
+      padding: 10px 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border: 2px inset rgba(148, 163, 184, 0.3);
+      position: relative;
+    }
+
+    .fridge-lamp {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 5px;
+      background: #fef08a;
+      border-radius: 4px;
+      box-shadow: 0 2px 14px #fde047;
+    }
+
+    .shelf {
+      background: var(--fridge-shelf);
+      border-bottom: 4px solid #bae6fd;
+      border-radius: 10px;
+      padding: 6px 8px 7px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 3px 6px rgba(2, 132, 199, 0.06);
+    }
+
+    .shelf.essential {
+      background: linear-gradient(180deg, #fef9c3 0%, #fefce8 100%);
+      border: 1.5px solid #fde047;
+      border-bottom: 4px solid #facc15;
+    }
+
+    .shelf.freezer {
+      background: linear-gradient(180deg, #cffafe 0%, #ecfeff 100%);
+      border-bottom: 4px solid #67e8f9;
+    }
+
+    .shelf.crisper {
+      background: rgba(220, 252, 231, 0.78);
+      border: 1.5px solid #86efac;
+      border-bottom: 4px solid #4ade80;
+    }
+
+    .shelf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+
+    .shelf.essential .shelf-header { color: #854d0e; }
+    .shelf.freezer .shelf-header { color: #0e7490; }
+    .shelf.crisper .shelf-header { color: #15803d; }
+
+    .add-shelf-btn {
+      background: rgba(37, 99, 235, 0.14);
+      color: #1d4ed8;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .shelf-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: flex-end;
+      min-height: 44px;
+    }
+
+    .food-item {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 4px 5px;
+      min-width: 56px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      color: #0f172a;
+    }
+
+    .food-item:active { transform: scale(0.94); }
+    .food-item.expiring-soon { border-color: #f59e0b; background: #fffbeb; }
+    .food-item.expired { border-color: #ef4444; background: #fef2f2; animation: wobble 2.5s infinite; }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-2deg); }
+      75% { transform: rotate(2deg); }
+    }
+
+    .food-emoji { font-size: 22px; line-height: 1.1; display: block; }
+    .food-name {
+      font-size: 10px;
+      font-weight: 700;
+      max-width: 60px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .food-qty { font-size: 9px; color: #64748b; font-weight: 600; }
+
+    .status-badges {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      display: flex;
+      gap: 1px;
+      font-size: 10px;
+    }
+
+    .empty-shelf-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      width: 100%;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    /* --- ЗАКРЫТАЯ ДВЕРЦА --- */
+    .fridge-door {
+      position: absolute;
+      inset: 0;
+      background: var(--fridge-bg);
+      border-radius: 22px;
+      z-index: 10;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transform-origin: left center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
+      box-shadow: inset -6px 0 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .fridge-door.open {
+      transform: rotateY(-105deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .door-handle {
+      position: absolute;
+      right: 11px;
+      top: 45%;
+      width: 9px;
+      height: 88px;
+      background: var(--fridge-handle);
+      border-radius: 8px;
+      box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .smart-display {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 3px solid #475569;
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .display-time {
+      font-family: "Courier New", monospace;
+      font-size: 24px;
+      font-weight: 800;
+      color: #e0f2fe;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+
+    .display-streak {
+      display: inline-block;
+      background: rgba(249, 115, 22, 0.2);
+      border: 1px solid #f97316;
+      color: #fdba74;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-top: 2px;
+    }
+
+    .display-date {
+      text-align: right;
+      font-size: 12px;
+      color: #7dd3fc;
+      line-height: 1.3;
+    }
+
+    .door-expiring-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #fca5a5;
+      border-radius: 13px;
+      padding: 8px 10px;
+      margin-right: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      color: #0f172a;
+    }
+
+    .door-exp-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #dc2626;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .door-exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .door-exp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      background: #fef2f2;
+      padding: 4px 7px;
+      border-radius: 7px;
+    }
+
+    .door-exp-row.soon { background: #fffbeb; }
+
+    .door-magnets-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-right: 14px;
+    }
+
+    .polaroid-slot {
+      width: 76px;
+      min-width: 76px;
+      background: #ffffff;
+      padding: 5px 5px 14px 5px;
+      border-radius: 4px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      transform: rotate(-3deg);
+      text-align: center;
+      position: relative;
+      color: #334155;
+    }
+
+    .polaroid-pin {
+      width: 9px;
+      height: 9px;
+      background: #ef4444;
+      border-radius: 50%;
+      margin: -2px auto 3px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .polaroid-img {
+      width: 66px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 2px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .polaroid-caption {
+      font-size: 8px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: #475569;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sticker-note {
+      flex: 1;
+      background: #fef08a;
+      color: #422006;
+      padding: 9px 10px;
+      border-radius: 4px 4px 14px 4px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+      transform: rotate(1deg);
+      font-size: 11px;
+      line-height: 1.35;
+      position: relative;
+    }
+
+    .coffee-magnet {
+      position: absolute;
+      bottom: -10px;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px solid #fdba74;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      transform: rotate(8deg);
+    }
+
+    .open-prompt {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--btn);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 9px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .close-door-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    /* Карточки вкладок */
+    .panel-card {
+      background: var(--sec-bg);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    button.primary {
+      background: var(--btn);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Категории в модалке добавления */
+    .cat-pills {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      padding: 5px 9px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--btn);
+      color: var(--btn-text);
+      border-color: var(--btn);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      max-height: 165px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+      padding-right: 2px;
+    }
+
+    .preset-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 3px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .preset-btn.selected {
+      border-color: var(--btn);
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    .preset-btn span { display: block; font-size: 19px; }
+    .preset-btn small {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preset-btn em {
+      display: block;
+      font-style: normal;
+      font-size: 8px;
+      color: var(--hint);
+    }
+
+    /* Календарь */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      background: var(--bg);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 7px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-day.selected {
+      border-color: var(--btn);
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--btn);
+    }
+
+    .cal-day.today {
+      font-weight: 900;
+      text-decoration: underline;
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin: 2px auto 0;
+    }
+
+    .cal-dot.red { background: #ef4444; }
+    .cal-dot.orange { background: #f59e0b; }
+    .cal-dot.green { background: #22c55e; }
+
+    /* Список покупок */
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: var(--bg);
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .shop-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Рецепты */
+    .recipe-card {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid #22c55e;
+    }
+
+    .recipe-card.partial { border-left-color: #f59e0b; }
+    .recipe-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+    .recipe-cat { font-size: 10px; font-weight: 700; color: var(--btn); text-transform: uppercase; margin-bottom: 4px; }
+    .recipe-tags { font-size: 12px; color: var(--hint); line-height: 1.4; }
+
+    /* Скины */
+    .skin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .skin-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      cursor: pointer;
+      background: var(--bg);
+    }
+
+    .skin-card.active {
+      border-color: var(--btn);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .skin-card.locked { opacity: 0.68; }
+
+    .subtle-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 14px;
+    }
+
+    .subtle-footer a {
+      color: var(--hint);
+      text-decoration: underline;
+    }
+
+    /* Модалки */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      background: var(--sec-bg);
+      color: var(--text);
+      width: 100%;
+      max-width: 410px;
+      border-radius: 18px;
+      padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    #barcode-reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="app-title">🧊 Мой Холодильник</div>
+    <button class="style-trigger-btn" onclick="openSkinsModal()">🎨 Стиль и бонусы</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabFridge" class="tab-btn active" onclick="switchTab('fridge')">🧊 Полки</button>
+    <button id="tabCalendar" class="tab-btn" onclick="switchTab('calendar')">📅 Календарь</button>
+    <button id="tabShop" class="tab-btn" onclick="switchTab('shop')">🛒 Корзина <span id="shopBadge" class="badge-count hidden">0</span></button>
+    <button id="tabRecipes" class="tab-btn" onclick="switchTab('recipes')">🍳 Рецепты</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: ХОЛОДИЛЬНИК -->
+  <div id="viewFridge">
+    <div class="fridge-wrapper">
+      <div id="fridgeCabinet" class="fridge-cabinet">
+
+        <!-- ЗАКРЫТАЯ ДВЕРЦА -->
+        <div id="fridgeDoor" class="fridge-door" onclick="toggleDoor(true)">
+          <div id="fridgeHandle" class="door-handle"></div>
+
+          <div class="smart-display" onclick="event.stopPropagation()">
+            <div>
+              <div id="clockTime" class="display-time">12:00</div>
+              <div id="streakBadge" class="display-streak">🔥 1 дн. подряд</div>
+            </div>
+            <div class="display-date">
+              <div id="clockDate" style="font-weight: 700;">2 декабря</div>
+              <div id="clockWeekday">Среда</div>
+              <div style="font-size: 10px; color: #34d399;">❄️ +4°C • -18°C</div>
+            </div>
+          </div>
+
+          <div class="door-expiring-box" onclick="event.stopPropagation()">
+            <div class="door-exp-title">
+              <span>⚠️ Истекают за 3 дня</span>
+              <span id="doorExpCount">0</span>
+            </div>
+            <div id="doorExpList" class="door-exp-list"></div>
+          </div>
+
+          <div class="door-magnets-row" onclick="event.stopPropagation()">
+            <div class="polaroid-slot" onclick="triggerPhotoMagnet()">
+              <div class="polaroid-pin"></div>
+              <div id="polaroidPreview" class="polaroid-img">📷 Фото</div>
+              <div id="polaroidCaption" class="polaroid-caption">Нажми</div>
+              <input type="file" id="magnetFileInput" accept="image/*" style="display:none" onchange="handleMagnetUpload(event)" />
+            </div>
+
+            <div class="sticker-note" onclick="editStickerNote(event)">
+              <div id="stickerContent"></div>
+              <div style="font-size: 9px; color: #854d0e; margin-top: 4px;">✏️ нажми для заметки</div>
+              <div class="coffee-magnet" title="Угостить автора кофе" onclick="openCoffeeModal(event)">☕</div>
+            </div>
+          </div>
+
+          <div class="open-prompt">👆 Нажми на дверцу, чтобы открыть полки</div>
+        </div>
+
+        <!-- ВНУТРЕННИЕ ПОЛКИ -->
+        <div id="fridgeInterior" class="fridge-interior">
+          <div class="fridge-lamp"></div>
+
+          <div class="shelf essential">
+            <div class="shelf-header">
+              <span>⭐ Обязательная полка (авто-корзина)</span>
+              <button class="add-shelf-btn" onclick="openAddModal('essential')">+ Добавить</button>
+            </div>
+            <div id="shelf-essential" class="shelf-items"></div>
+          </div>
+
+          <div class="shelf">
+            <div class="shelf-header">
+              <span>🥛 Верхняя (молочка, готовое)</span>
+              <button class="add-shelf-btn" onclick="openAddModal('top')">+ Добавить</button>
+            </div>
+            <div id="shelf-top" class="shelf-items"></div>
+          </div>
+
+          <div class="shelf">
+            <div class="shelf-header">
+              <span>🥩 Средняя (основное, соусы)</span>
+              <button class="add-shelf-btn" onclick="openAddModal('mid')">+ Добавить</button>
+            </div>
+            <div id="shelf-mid" class="shelf-items"></div>
+          </div>
+
+          <div class="shelf crisper">
+            <div class="shelf-header">
+              <span>🥬 Овощи и фрукты</span>
+              <button class="add-shelf-btn" onclick="openAddModal('veggie')">+ Добавить</button>
+            </div>
+            <div id="shelf-veggie" class="shelf-items"></div>
+          </div>
+
+          <div class="shelf freezer">
+            <div class="shelf-header">
+              <span>❄️ Морозилка</span>
+              <button class="add-shelf-btn" onclick="openAddModal('freezer')">+ Добавить</button>
+            </div>
+            <div id="shelf-freezer" class="shelf-items"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="close-door-bar">
+      <button class="secondary" style="flex: 1;" onclick="toggleDoor(false)">🚪 Закрыть дверцу</button>
+      <button class="secondary" onclick="openSyncModal()">👥 Семья</button>
+      <button class="secondary" onclick="openSkinsModal()">🎁 Друзья (<span id="refMiniCount">0</span>/10)</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: КАЛЕНДАРЬ СРОКОВ -->
+  <div id="viewCalendar" class="hidden">
+    <div class="panel-card">
+      <div class="cal-header">
+        <button class="secondary" style="padding: 4px 10px;" onclick="changeCalMonth(-1)">◀</button>
+        <span id="calMonthTitle">Декабрь 2026</span>
+        <button class="secondary" style="padding: 4px 10px;" onclick="changeCalMonth(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="calWeekdays"></div>
+      <div class="cal-grid" id="calDaysGrid"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">
+        <span id="calSelectedDayTitle">Продукты на выбранную дату</span>
+      </div>
+      <div id="calDayItemsList"></div>
+    </div>
+
+    <div class="subtle-footer">
+      Бесплатно и без рекламы • <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank">☕ Угостить автора кофе</a>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: КОРЗИНА ПОКУПОК -->
+  <div id="viewShop" class="hidden">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>🛒 Корзина покупок</span>
+        <button class="secondary" style="padding: 4px 8px; font-size: 12px;" onclick="copyShopList()">📋 В чат</button>
+      </div>
+      <p style="font-size: 11px; color: var(--hint); margin-bottom: 8px;">
+        Продукты с «⭐ Обязательной полки» попадают сюда автоматически, когда заканчиваются.
+      </p>
+      <div class="row">
+        <input type="text" id="shopInput" placeholder="Добавить вручную..." onkeypress="if(event.key==='Enter') addShopItem()" />
+        <button class="primary" onclick="addShopItem()">+</button>
+      </div>
+      <div id="shopListContainer"></div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: РЕЦЕПТЫ -->
+  <div id="viewRecipes" class="hidden">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>🍳 Что приготовить (база 35+ блюд)</span>
+      </div>
+      <div class="cat-pills" id="recipeCatPills"></div>
+      <div id="recipesContainer"></div>
+    </div>
+
+    <div class="subtle-footer">
+      Холодильник помог сэкономить на продуктах? • <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank">☕ Сказать спасибо</a>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СТИЛИ, СТРИК, РЕФЕРАЛКА И КОНСТРУКТОР -->
+  <div id="skinsModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-weight: 800; font-size: 17px; margin-bottom: 4px;">🎨 Оформление и награды</div>
+      <p style="font-size: 12px; color: var(--hint); margin-bottom: 10px;">
+        Заходи каждый день за премиум-скинами или пригласи друзей, чтобы открыть конструктор раскрасок.
+      </p>
+
+      <div class="skin-grid" id="skinsGrid"></div>
+
+      <div style="background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <strong style="font-size: 13px;">🛠 Конструктор раскрасок</strong>
+          <span id="refProgressBadge" style="font-size: 12px; font-weight: 800; color: var(--btn);">0 / 10 друзей</span>
+        </div>
+        <p style="font-size: 11px; color: var(--hint); margin-bottom: 8px;">
+          Пригласи 10 друзей по своей ссылке — откроется конструктор, где можно собрать свой цвет корпуса, градиент и рамку!
+        </p>
+
+        <div id="customBuilderControls" class="hidden" style="margin-bottom: 8px; padding-top: 6px; border-top: 1px dashed var(--border);">
+          <div class="row" style="align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 12px; flex: 1;">Цвет корпуса 1:</span>
+            <input type="color" id="customColor1" value="#e0e7ff" style="width: 50px; height: 32px; padding: 2px;" onchange="applyCustomBuilder()" />
+          </div>
+          <div class="row" style="align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 12px; flex: 1;">Цвет корпуса 2 (градиент):</span>
+            <input type="color" id="customColor2" value="#c7d2fe" style="width: 50px; height: 32px; padding: 2px;" onchange="applyCustomBuilder()" />
+          </div>
+          <div class="row" style="align-items: center; margin-bottom: 0;">
+            <span style="font-size: 12px; flex: 1;">Цвет рамки и ручки:</span>
+            <input type="color" id="customBorderColor" value="#4f46e5" style="width: 50px; height: 32px; padding: 2px;" onchange="applyCustomBuilder()" />
+          </div>
+        </div>
+
+        <button class="primary" style="width: 100%; font-size: 13px;" onclick="shareReferralLink()">📤 Пригласить друга (+1 к прогрессу)</button>
+      </div>
+
+      <button class="secondary" style="width: 100%;" onclick="closeModal('skinsModal')">Готово</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ДОБАВЛЕНИЕ ПРОДУКТА -->
+  <div id="addFoodModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <strong style="font-size: 16px;">Положить на полку</strong>
+        <button class="secondary" style="padding: 5px 9px; font-size: 12px;" onclick="openBarcodeScanner()">📷 Штрихкод</button>
+      </div>
+
+      <!-- Фильтр категорий + быстрый поиск по 100+ продуктам -->
+      <div class="cat-pills" id="foodCatPills"></div>
+      <div class="row" style="margin-bottom: 6px;">
+        <input type="text" id="presetSearchInput" placeholder="🔍 Быстрый поиск (икра, шпроты, творог...)" oninput="renderPresetGrid()" style="padding: 7px 10px; font-size: 12px;" />
+      </div>
+
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="row">
+        <input type="text" id="foodEmojiInput" value="🍽" style="width: 52px; text-align: center; font-size: 19px;" />
+        <input type="text" id="foodNameInput" placeholder="Название продукта" />
+      </div>
+
+      <div class="row">
+        <input type="text" id="foodQtyInput" placeholder="Кол-во (1 л, 10 шт)" value="1 шт" style="flex: 1;" />
+        <select id="foodShelfSelect" style="flex: 1.2;">
+          <option value="essential">⭐ Обязательная полка</option>
+          <option value="top">🥛 Верхняя полка</option>
+          <option value="mid">🥩 Средняя полка</option>
+          <option value="veggie">🥬 Овощи и фрукты</option>
+          <option value="freezer">❄️ Морозилка</option>
+        </select>
+      </div>
+
+      <div style="font-size: 11px; color: var(--hint); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+        <span>Годен до:</span>
+        <label style="color: var(--btn); font-weight: 700; cursor: pointer;">
+          📸 Считать дату с фото
+          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanExpiryFromPhoto(event)" />
+        </label>
+      </div>
+      <div class="row">
+        <input type="date" id="foodExpiryDateInput" style="flex: 1.2;" />
+        <select id="foodDaysPreset" onchange="applyDaysPreset(this.value)" style="flex: 1;">
+          <option value="">+ Дней...</option>
+          <option value="2">+2 дня</option>
+          <option value="3">+3 дня</option>
+          <option value="5">+5 дней</option>
+          <option value="7">+7 дней</option>
+          <option value="14">+14 дней</option>
+          <option value="30">+30 дней</option>
+          <option value="60">+60 дней</option>
+        </select>
+      </div>
+
+      <div style="background: var(--bg); padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+          <input type="checkbox" id="foodTrackOpenCheck" style="width: auto;" onchange="toggleOpenDaysRow()" />
+          Учитывать вскрытие (разный срок закрыт/открыт)
+        </label>
+        <div id="openDaysRow" class="row hidden" style="margin-top: 8px; margin-bottom: 0; align-items: center;">
+          <span style="font-size: 11px; color: var(--hint); white-space: nowrap;">После открытия годен (дней):</span>
+          <input type="number" id="foodOpenDaysInput" value="3" min="1" max="60" style="width: 70px;" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom: 0;">
+        <button class="secondary" style="flex: 1;" onclick="closeModal('addFoodModal')">Отмена</button>
+        <button class="primary" style="flex: 1;" onclick="confirmAddFood()">Положить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СКАНЕР ШТРИХКОДА -->
+  <div id="barcodeModal" class="modal-overlay">
+    <div class="modal-box" style="text-align: center;">
+      <div style="font-weight: 800; font-size: 16px;">Сканировать штрихкод</div>
+      <div id="barcode-reader"></div>
+      <div class="row">
+        <input type="text" id="manualBarcodeInput" placeholder="Цифры штрихкода..." inputmode="numeric" />
+        <button class="primary" onclick="lookupBarcode(document.getElementById('manualBarcodeInput').value)">Найти</button>
+      </div>
+      <div id="barcodeStatus" style="font-size: 12px; color: var(--btn); margin-bottom: 8px;"></div>
+      <button class="secondary" style="width: 100%;" onclick="closeBarcodeScanner()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ДЕЙСТВИЯ С ПРОДУКТОМ -->
+  <div id="itemActionModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+        <span id="actEmoji" style="font-size: 34px;"></span>
+        <div>
+          <div id="actName" style="font-weight: 800; font-size: 17px;"></div>
+          <div id="actMeta" style="font-size: 12px; color: var(--hint);"></div>
+        </div>
+      </div>
+
+      <div id="actOpenToggleBox" class="hidden" style="margin-bottom: 10px;">
+        <button id="actOpenToggleBtn" class="secondary" style="width: 100%;" onclick="toggleItemOpenedState()"></button>
+      </div>
+
+      <div class="row">
+        <input type="text" id="actQtyInput" placeholder="Количество" />
+        <button class="secondary" onclick="updateItemQty()">Обновить</button>
+      </div>
+
+      <div id="actConsumeButtons" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;"></div>
+      <button class="secondary" style="width: 100%; margin-top: 8px;" onclick="closeModal('itemActionModal')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СЕМЕЙНЫЙ ДОСТУП -->
+  <div id="syncModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-weight: 800; font-size: 16px; margin-bottom: 6px;">👥 Общий холодильник</div>
+      <p style="font-size: 12px; color: var(--hint); margin-bottom: 10px;">
+        Синхронизация полок, календаря и корзины покупок на нескольких телефонах.
+      </p>
+      <div id="syncInactive">
+        <button class="primary" style="width: 100%; margin-bottom: 8px;" onclick="createFamilyRoom()">✨ Создать код семьи</button>
+        <div class="row" style="margin-bottom: 0;">
+          <input type="text" id="roomCodeInput" placeholder="Ввести код..." />
+          <button class="secondary" onclick="joinFamilyRoom()">Войти</button>
+        </div>
+      </div>
+      <div id="syncActive" class="hidden">
+        <div style="background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 13px;">
+          🟢 Код комнаты: <strong id="activeRoomLabel"></strong>
+        </div>
+        <button class="primary" style="width: 100%; margin-bottom: 8px;" onclick="shareFamilyRoom()">📤 Отправить ссылку в Telegram</button>
+        <button class="secondary" style="width: 100%;" onclick="leaveFamilyRoom()">Отключиться</button>
+      </div>
+      <button class="secondary" style="width: 100%; margin-top: 8px;" onclick="closeModal('syncModal')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: МАГНИТИК CLOUDTIPS -->
+  <div id="coffeeModal" class="modal-overlay">
+    <div class="modal-box" style="text-align: center;">
+      <div style="font-size: 38px; margin-bottom: 6px;">☕🧊</div>
+      <div style="font-weight: 800; font-size: 17px; margin-bottom: 6px;">Угостить автора кофе</div>
+      <p style="font-size: 13px; color: var(--hint); line-height: 1.4; margin-bottom: 14px;">
+        «Мой Холодильник» работает полностью бесплатно и без назойливой рекламы. Если приложение помогло спасти продукты от мусорки — можно поддержать проект любой суммой!
+      </p>
+      <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank" style="text-decoration: none;">
+        <button class="primary" style="width: 100%; margin-bottom: 8px;">💛 Перейти в CloudTips</button>
+      </a>
+      <button class="secondary" style="width: 100%;" onclick="closeModal('coffeeModal')">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const BOT_USERNAME = "delezhka_split_bot";
+
+    let db = null;
+    try {
+      if (window.firebase) {
+        const firebaseConfig = {
+          apiKey: "AIzaSyBu03V14eo4Bnls6O8Cm22lqRVHCtvKJjk",
+          authDomain: "delezhka-152f1.firebaseapp.com",
+          databaseURL: "https://delezhka-152f1-default-rtdb.firebaseio.com",
+          projectId: "delezhka-152f1",
+          storageBucket: "delezhka-152f1.firebasestorage.app",
+          messagingSenderId: "684418354669",
+          appId: "1:684418354669:web:bc7f0926c687fac1fe2be4"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      }
+    } catch (e) {}
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+
+    const myUserId = String(tg?.initDataUnsafe?.user?.id || localStorage.getItem('fridge_uid') || ('u_' + Math.random().toString(36).substring(2, 9)));
+    localStorage.setItem('fridge_uid', myUserId);
+
+    const SKINS = [
+      { id: 'default', name: 'Классический белый', reqStreak: 0, desc: 'Базовый' },
+      { id: 'mint', name: 'Мятный фреш', reqStreak: 0, desc: 'Базовый' },
+      { id: 'blue', name: 'Небесно-голубой', reqStreak: 0, desc: 'Базовый' },
+      { id: 'dark', name: 'Тёмный графит', reqStreak: 0, desc: 'Базовый' },
+      { id: 'smeg', name: 'Ретро-крем Smeg', reqStreak: 3, desc: '🔥 3 дня подряд' },
+      { id: 'neon', name: 'Киберпанк Неон', reqStreak: 7, desc: '🔥 7 дней подряд' },
+      { id: 'gold', name: 'Золотой Люкс', reqStreak: 14, desc: '🔥 14 дней подряд' }
+    ];
+
+    const FOOD_CATEGORIES = [
+      { id: 'all', label: 'Все (100+)' },
+      { id: 'base', label: '⭐ База' },
+      { id: 'dairy', label: '🥛 Молочка и сыр' },
+      { id: 'meat', label: '🥩 Мясо и рыба' },
+      { id: 'veggie', label: '🥬 Овощи и фрукты' },
+      { id: 'party', label: '🥂 Застолье и соусы' },
+      { id: 'drinks', label: '🥤 Напитки' },
+      { id: 'freezer', label: '❄️ Морозилка' }
+    ];
+
+    // Расширенный каталог 100+ продуктов с реалистичными сроками годности и сроками после вскрытия
+    const PRESETS = [
+      // База (обязательная полка)
+      { cat: 'base', emoji: '🥛', name: 'Молоко', shelf: 'essential', days: 7, openDays: 3, trackOpen: true, qty: '1 л' },
+      { cat: 'base', emoji: '🥚', name: 'Яйца', shelf: 'essential', days: 20, openDays: 20, trackOpen: false, qty: '10 шт' },
+      { cat: 'base', emoji: '🍞', name: 'Хлеб', shelf: 'essential', days: 4, openDays: 4, trackOpen: false, qty: '1 шт' },
+      { cat: 'base', emoji: '🥖', name: 'Батон / Багет', shelf: 'essential', days: 3, openDays: 3, trackOpen: false, qty: '1 шт' },
+      { cat: 'base', emoji: '🧈', name: 'Масло сливочное', shelf: 'essential', days: 25, openDays: 14, trackOpen: true, qty: '180 г' },
+      { cat: 'base', emoji: '🧂', name: 'Соль', shelf: 'essential', days: 365, openDays: 365, trackOpen: false, qty: '1 пачка' },
+      { cat: 'base', emoji: '🌻', name: 'Масло растительное', shelf: 'essential', days: 180, openDays: 90, trackOpen: true, qty: '1 л' },
+      { cat: 'base', emoji: '🥣', name: 'Сметана', shelf: 'essential', days: 10, openDays: 4, trackOpen: true, qty: '300 г' },
+      { cat: 'base', emoji: '🧀', name: 'Сыр твёрдый', shelf: 'essential', days: 14, openDays: 7, trackOpen: true, qty: '250 г' },
+      { cat: 'base', emoji: '🥔', name: 'Картошка', shelf: 'essential', days: 21, openDays: 21, trackOpen: false, qty: '2 кг' },
+      { cat: 'base', emoji: '🧅', name: 'Лук репчатый', shelf: 'essential', days: 30, openDays: 30, trackOpen: false, qty: '1 кг' },
+      { cat: 'base', emoji: '🧄', name: 'Чеснок', shelf: 'essential', days: 30, openDays: 30, trackOpen: false, qty: '2 головки' },
+
+      // Молочка и сыры
+      { cat: 'dairy', emoji: '🥛', name: 'Кефир / Ряженка', shelf: 'top', days: 7, openDays: 2, trackOpen: true, qty: '1 л' },
+      { cat: 'dairy', emoji: '🍶', name: 'Сливки', shelf: 'top', days: 10, openDays: 3, trackOpen: true, qty: '500 мл' },
+      { cat: 'dairy', emoji: '🥣', name: 'Творог', shelf: 'top', days: 5, openDays: 2, trackOpen: true, qty: '2 пачки' },
+      { cat: 'dairy', emoji: '🍧', name: 'Йогурт', shelf: 'top', days: 14, openDays: 1, trackOpen: true, qty: '4 шт' },
+      { cat: 'dairy', emoji: '🍫', name: 'Творожный сырок', shelf: 'top', days: 14, openDays: 14, trackOpen: false, qty: '4 шт' },
+      { cat: 'dairy', emoji: '🧀', name: 'Творожный сыр', shelf: 'top', days: 30, openDays: 5, trackOpen: true, qty: '140 г' },
+      { cat: 'dairy', emoji: '🧀', name: 'Сыр плавленый', shelf: 'top', days: 45, openDays: 10, trackOpen: true, qty: '200 г' },
+      { cat: 'dairy', emoji: '🧀', name: 'Моцарелла / Брынза', shelf: 'top', days: 10, openDays: 3, trackOpen: true, qty: '1 уп.' },
+      { cat: 'dairy', emoji: '🧀', name: 'Сыр с плесенью', shelf: 'top', days: 14, openDays: 5, trackOpen: true, qty: '120 г' },
+      { cat: 'dairy', emoji: '🥫', name: 'Сгущёнка', shelf: 'top', days: 90, openDays: 14, trackOpen: true, qty: '1 банка' },
+
+      // Мясо, птица, колбасы и рыба
+      { cat: 'meat', emoji: '🍗', name: 'Курица (филе/бёдра)', shelf: 'mid', days: 3, openDays: 2, trackOpen: true, qty: '1 кг' },
+      { cat: 'meat', emoji: '🦃', name: 'Индейка', shelf: 'mid', days: 3, openDays: 2, trackOpen: true, qty: '800 г' },
+      { cat: 'meat', emoji: '🥩', name: 'Свинина / Говядина', shelf: 'mid', days: 3, openDays: 2, trackOpen: true, qty: '1 кг' },
+      { cat: 'meat', emoji: '🍖', name: 'Фарш мясной', shelf: 'mid', days: 2, openDays: 1, trackOpen: true, qty: '500 г' },
+      { cat: 'meat', emoji: '🌭', name: 'Колбаса варёная', shelf: 'mid', days: 12, openDays: 4, trackOpen: true, qty: '500 г' },
+      { cat: 'meat', emoji: '🥓', name: 'Колбаса копчёная', shelf: 'mid', days: 30, openDays: 14, trackOpen: true, qty: '1 батон' },
+      { cat: 'meat', emoji: '🌭', name: 'Сосиски / Сардельки', shelf: 'mid', days: 10, openDays: 3, trackOpen: true, qty: '1 уп.' },
+      { cat: 'meat', emoji: '🥓', name: 'Бекон / Грудинка', shelf: 'mid', days: 14, openDays: 4, trackOpen: true, qty: '200 г' },
+      { cat: 'meat', emoji: '🥩', name: 'Буженина / Карбонад', shelf: 'mid', days: 12, openDays: 4, trackOpen: true, qty: '300 г' },
+      { cat: 'meat', emoji: '🐟', name: 'Красная рыба с/с', shelf: 'top', days: 14, openDays: 3, trackOpen: true, qty: '200 г' },
+      { cat: 'meat', emoji: '🐟', name: 'Селёдка пресервы', shelf: 'top', days: 20, openDays: 3, trackOpen: true, qty: '1 банка' },
+      { cat: 'meat', emoji: '🦐', name: 'Крабовые палочки', shelf: 'top', days: 20, openDays: 3, trackOpen: true, qty: '200 г' },
+      { cat: 'meat', emoji: '🐟', name: 'Рыба свежая', shelf: 'mid', days: 2, openDays: 2, trackOpen: false, qty: '1 кг' },
+      { cat: 'meat', emoji: '🍲', name: 'Суп / Борщ', shelf: 'mid', days: 3, openDays: 3, trackOpen: false, qty: '1 кастр.' },
+      { cat: 'meat', emoji: '🍛', name: 'Готовый ужин / Плов', shelf: 'mid', days: 3, openDays: 3, trackOpen: false, qty: '1 конт.' },
+
+      // Овощи, фрукты, зелень, ягоды
+      { cat: 'veggie', emoji: '🍅', name: 'Помидоры', shelf: 'veggie', days: 5, openDays: 5, trackOpen: false, qty: '600 г' },
+      { cat: 'veggie', emoji: '🥒', name: 'Огурцы', shelf: 'veggie', days: 5, openDays: 5, trackOpen: false, qty: '500 г' },
+      { cat: 'veggie', emoji: '🫑', name: 'Перец болгарский', shelf: 'veggie', days: 7, openDays: 7, trackOpen: false, qty: '3 шт' },
+      { cat: 'veggie', emoji: '🥕', name: 'Морковь', shelf: 'veggie', days: 14, openDays: 14, trackOpen: false, qty: '1 кг' },
+      { cat: 'veggie', emoji: '🥬', name: 'Капуста', shelf: 'veggie', days: 14, openDays: 14, trackOpen: false, qty: '1 кочан' },
+      { cat: 'veggie', emoji: '🥗', name: 'Листья салата / Айсберг', shelf: 'veggie', days: 4, openDays: 2, trackOpen: true, qty: '1 уп.' },
+      { cat: 'veggie', emoji: '🌿', name: 'Укроп / Петрушка / Лук', shelf: 'veggie', days: 4, openDays: 4, trackOpen: false, qty: '1 пучок' },
+      { cat: 'veggie', emoji: '🍄', name: 'Шампиньоны', shelf: 'veggie', days: 4, openDays: 4, trackOpen: false, qty: '400 г' },
+      { cat: 'veggie', emoji: '🍆', name: 'Кабачки / Баклажаны', shelf: 'veggie', days: 7, openDays: 7, trackOpen: false, qty: '2 шт' },
+      { cat: 'veggie', emoji: '🥑', name: 'Авокадо', shelf: 'veggie', days: 4, openDays: 2, trackOpen: true, qty: '2 шт' },
+      { cat: 'veggie', emoji: '🍎', name: 'Яблоки', shelf: 'veggie', days: 14, openDays: 14, trackOpen: false, qty: '1 кг' },
+      { cat: 'veggie', emoji: '🍌', name: 'Бананы', shelf: 'veggie', days: 4, openDays: 4, trackOpen: false, qty: '1 связка' },
+      { cat: 'veggie', emoji: '🍊', name: 'Мандарины / Апельсины', shelf: 'veggie', days: 10, openDays: 10, trackOpen: false, qty: '1 кг' },
+      { cat: 'veggie', emoji: '🍋', name: 'Лимон / Лайм', shelf: 'veggie', days: 14, openDays: 7, trackOpen: true, qty: '2 шт' },
+      { cat: 'veggie', emoji: '🍇', name: 'Виноград', shelf: 'veggie', days: 5, openDays: 5, trackOpen: false, qty: '500 г' },
+      { cat: 'veggie', emoji: '🍓', name: 'Клубника / Ягоды', shelf: 'veggie', days: 3, openDays: 3, trackOpen: false, qty: '300 г' },
+      { cat: 'veggie', emoji: '🍐', name: 'Груши / Киви', shelf: 'veggie', days: 7, openDays: 7, trackOpen: false, qty: '500 г' },
+
+      // Застолье, консервы, закуски и соусы
+      { cat: 'party', emoji: '🥫', name: 'Майонез', shelf: 'mid', days: 60, openDays: 21, trackOpen: true, qty: '1 пачка' },
+      { cat: 'party', emoji: '🍅', name: 'Кетчуп / Томат. паста', shelf: 'mid', days: 90, openDays: 21, trackOpen: true, qty: '1 шт' },
+      { cat: 'party', emoji: '🌶️', name: 'Горчица / Хрен / Аджика', shelf: 'mid', days: 90, openDays: 30, trackOpen: true, qty: '1 банка' },
+      { cat: 'party', emoji: '🥫', name: 'Соевый соус / Терияки', shelf: 'mid', days: 180, openDays: 60, trackOpen: true, qty: '1 бут.' },
+      { cat: 'party', emoji: '🫒', name: 'Оливки / Маслины', shelf: 'mid', days: 180, openDays: 5, trackOpen: true, qty: '1 банка' },
+      { cat: 'party', emoji: '🥒', name: 'Огурцы маринованные', shelf: 'mid', days: 180, openDays: 14, trackOpen: true, qty: '1 банка' },
+      { cat: 'party', emoji: '🌽', name: 'Горошек / Кукуруза', shelf: 'mid', days: 365, openDays: 3, trackOpen: true, qty: '1 банка' },
+      { cat: 'party', emoji: '🐟', name: 'Шпроты / Тунец в банке', shelf: 'mid', days: 365, openDays: 2, trackOpen: true, qty: '1 банка' },
+      { cat: 'party', emoji: '🟠', name: 'Икра красная / Имитация', shelf: 'top', days: 30, openDays: 3, trackOpen: true, qty: '1 банка' },
+      { cat: 'party', emoji: '🥗', name: 'Салат готовый (Оливье и др.)', shelf: 'top', days: 2, openDays: 2, trackOpen: false, qty: '400 г' },
+      { cat: 'party', emoji: '🥪', name: 'Паштет / Риет / Хумус', shelf: 'top', days: 20, openDays: 4, trackOpen: true, qty: '1 уп.' },
+      { cat: 'party', emoji: '🍰', name: 'Торт / Пирожные', shelf: 'top', days: 4, openDays: 4, trackOpen: false, qty: '1 шт' },
+      { cat: 'party', emoji: '🍫', name: 'Шоколад / Конфеты', shelf: 'top', days: 90, openDays: 90, trackOpen: false, qty: '1 шт' },
+
+      // Напитки
+      { cat: 'drinks', emoji: '🧃', name: 'Сок / Морс', shelf: 'top', days: 90, openDays: 3, trackOpen: true, qty: '1 л' },
+      { cat: 'drinks', emoji: '🥤', name: 'Кола / Лимонад', shelf: 'top', days: 120, openDays: 4, trackOpen: true, qty: '1.5 л' },
+      { cat: 'drinks', emoji: '💧', name: 'Вода минеральная', shelf: 'top', days: 180, openDays: 7, trackOpen: true, qty: '1.5 л' },
+      { cat: 'drinks', emoji: '🍺', name: 'Пиво / Сидр', shelf: 'top', days: 90, openDays: 1, trackOpen: true, qty: '4 б.' },
+      { cat: 'drinks', emoji: '🥂', name: 'Игристое / Вино', shelf: 'top', days: 365, openDays: 3, trackOpen: true, qty: '1 бут.' },
+      { cat: 'drinks', emoji: '⚡', name: 'Энергетик / Холодный чай', shelf: 'top', days: 120, openDays: 2, trackOpen: true, qty: '2 б.' },
+
+      // Морозилка
+      { cat: 'freezer', emoji: '🥟', name: 'Пельмени / Вареники', shelf: 'freezer', days: 90, openDays: 90, trackOpen: false, qty: '1 пачка' },
+      { cat: 'freezer', emoji: '🥟', name: 'Хинкали / Манты', shelf: 'freezer', days: 90, openDays: 90, trackOpen: false, qty: '1 пачка' },
+      { cat: 'freezer', emoji: '🍗', name: 'Наггетсы / Котлеты зам.', shelf: 'freezer', days: 60, openDays: 60, trackOpen: false, qty: '1 уп.' },
+      { cat: 'freezer', emoji: '🍕', name: 'Пицца замороженная', shelf: 'freezer', days: 60, openDays: 60, trackOpen: false, qty: '1 шт' },
+      { cat: 'freezer', emoji: '🍟', name: 'Картофель фри / Овощи зам.', shelf: 'freezer', days: 90, openDays: 90, trackOpen: false, qty: '1 пачка' },
+      { cat: 'freezer', emoji: '🦐', name: 'Креветки / Морепродукты', shelf: 'freezer', days: 60, openDays: 60, trackOpen: false, qty: '500 г' },
+      { cat: 'freezer', emoji: '🥩', name: 'Мясо в заморозке', shelf: 'freezer', days: 90, openDays: 90, trackOpen: false, qty: '1 кг' },
+      { cat: 'freezer', emoji: '🍓', name: 'Ягоды замороженные', shelf: 'freezer', days: 120, openDays: 120, trackOpen: false, qty: '400 г' },
+      { cat: 'freezer', emoji: '🍦', name: 'Мороженое', shelf: 'freezer', days: 60, openDays: 60, trackOpen: false, qty: '1 ведро' },
+      { cat: 'freezer', emoji: '🧊', name: 'Лёд для напитков', shelf: 'freezer', days: 180, openDays: 180, trackOpen: false, qty: '1 пакет' }
+    ];
+
+    const RECIPE_CATEGORIES = [
+      { id: 'all', label: 'Все блюда' },
+      { id: 'breakfast', label: '🍳 Завтраки' },
+      { id: 'soup', label: '🍲 Супы' },
+      { id: 'main', label: '🍗 Второе' },
+      { id: 'salad', label: '🥗 Салаты и застолье' }
+    ];
+
+    // Огромная база повседневных и праздничных рецептов (35+ блюд)
+    const RECIPES_DB = [
+      // Завтраки
+      { cat: 'breakfast', title: '🍳 Омлет с сыром и помидорами', needs: ['яйца', 'молоко', 'сыр', 'помидоры'] },
+      { cat: 'breakfast', title: '🥓 Яичница с беконом / колбасой и зеленью', needs: ['яйца', 'бекон', 'колбаса', 'зелень'] },
+      { cat: 'breakfast', title: '🥪 Горячие бутерброды в духовке', needs: ['хлеб', 'батон', 'сыр', 'колбаса', 'майонез'] },
+      { cat: 'breakfast', title: '🥞 Домашние сырники', needs: ['творог', 'яйца', 'сметана'] },
+      { cat: 'breakfast', title: '🍞 Гренки в яйце с молоком', needs: ['батон', 'хлеб', 'яйца', 'молоко', 'масло'] },
+      { cat: 'breakfast', title: '🍅 Шакшука (яйца в томатном соусе с перцем)', needs: ['яйца', 'помидоры', 'перец', 'лук'] },
+      { cat: 'breakfast', title: '🥑 Тосты с авокадо, яйцом и красной рыбой', needs: ['хлеб', 'авокадо', 'яйца', 'рыба'] },
+      { cat: 'breakfast', title: '🥣 Творог со сметаной и ягодами / бананом', needs: ['творог', 'сметана', 'бананы', 'клубника'] },
+
+      // Супы
+      { cat: 'soup', title: '🍲 Классический борщ', needs: ['мясо', 'говядина', 'капуста', 'картошка', 'морковь', 'лук'] },
+      { cat: 'soup', title: '🍗 Куриный суп с картошкой и зеленью', needs: ['курица', 'картошка', 'морковь', 'лук', 'зелень'] },
+      { cat: 'soup', title: '🥩 Сборная мясная солянка', needs: ['колбаса', 'сосиски', 'огурцы маринованные', 'оливки', 'лимон'] },
+      { cat: 'soup', title: '🥒 Рассольник с солёными огурцами', needs: ['мясо', 'курица', 'огурцы маринованные', 'картошка', 'морковь'] },
+      { cat: 'soup', title: '🍄 Сливочный суп с шампиньонами', needs: ['шампиньоны', 'сливки', 'картошка', 'лук', 'сыр'] },
+      { cat: 'soup', title: '🐟 Быстрая уха из рыбы', needs: ['рыба', 'картошка', 'морковь', 'лук', 'зелень'] },
+
+      // Второе
+      { cat: 'main', title: '🍗 Курица с картошкой в духовке', needs: ['курица', 'картошка', 'чеснок', 'майонез'] },
+      { cat: 'main', title: '🥩 Жареное мясо с луком и гарниром', needs: ['свинина', 'говядина', 'лук', 'картошка'] },
+      { cat: 'main', title: '🍄 Жареная картошка с шампиньонами и луком', needs: ['картошка', 'шампиньоны', 'лук', 'масло'] },
+      { cat: 'main', title: '🍝 Паста Карбонара со сливками и беконом', needs: ['бекон', 'сливки', 'сыр', 'яйца'] },
+      { cat: 'main', title: '🍛 Плов со свининой или курицей', needs: ['курица', 'свинина', 'морковь', 'лук', 'чеснок'] },
+      { cat: 'main', title: '🍔 Домашние котлеты с пюре', needs: ['фарш', 'лук', 'яйца', 'картошка', 'молоко'] },
+      { cat: 'main', title: '🥟 Пельмени со сливочным маслом и сметаной', needs: ['пельмени', 'масло', 'сметана'] },
+      { cat: 'main', title: '🦃 Индейка тушёная в сметане с грибами', needs: ['индейка', 'шампиньоны', 'сметана', 'лук'] },
+      { cat: 'main', title: '🍆 Овощное рагу с кабачками и перцем', needs: ['кабачки', 'перец', 'помидоры', 'морковь', 'лук'] },
+      { cat: 'main', title: '🐟 Запечённая рыба с лимоном и овощами', needs: ['рыба', 'лимон', 'помидоры', 'сыр'] },
+      { cat: 'main', title: '🌭 Сосиски с картофельным пюре и горошком', needs: ['сосиски', 'картошка', 'молоко', 'горошек'] },
+
+      // Салаты и застолье
+      { cat: 'salad', title: '🥗 Тот самый Оливье (без морковки!)', needs: ['картошка', 'колбаса', 'яйца', 'лук', 'огурцы маринованные', 'горошек', 'майонез'] },
+      { cat: 'salad', title: '🦀 Крабовый салат с кукурузой', needs: ['крабовые палочки', 'яйца', 'кукуруза', 'огурцы', 'майонез'] },
+      { cat: 'salad', title: '🥬 Салат Цезарь с курицей и сухариками', needs: ['курица', 'салат', 'помидоры', 'сыр', 'батон'] },
+      { cat: 'salad', title: '🇬🇷 Греческий салат с брынзой и оливками', needs: ['помидоры', 'огурцы', 'перец', 'оливки', 'моцарелла'] },
+      { cat: 'salad', title: '🍅 Летний салат со сметаной или маслом', needs: ['помидоры', 'огурцы', 'зелень', 'сметана'] },
+      { cat: 'salad', title: '🐟 Сельдь под шубой', needs: ['селёдка', 'картошка', 'морковь', 'яйца', 'майонез'] },
+      { cat: 'salad', title: '🥪 Праздничные бутерброды со шпротами', needs: ['батон', 'шпроты', 'огурцы', 'яйца', 'майонез'] },
+      { cat: 'salad', title: '🟠 Тарталетки / бутерброды с красной икрой', needs: ['батон', 'масло', 'икра'] },
+      { cat: 'salad', title: '🧀 Сырно-колбасная тарелка к столу', needs: ['сыр', 'колбаса', 'буженина', 'виноград', 'оливки'] },
+      { cat: 'salad', title: '🥖 Брускетты с творожным сыром и рыбой', needs: ['багет', 'творожный сыр', 'рыба', 'огурцы'] }
+    ];
+
+    let selectedItemId = null;
+    let activeFoodCat = 'all';
+    let activeRecipeCat = 'all';
+    let roomId = localStorage.getItem('fridge_room_id') || null;
+    let roomRef = null;
+    let html5BarcodeScanner = null;
+    let calCurrentDate = new Date();
+    let calSelectedDateStr = toDateStr(new Date());
+
+    let userMeta = {
+      streak: 1,
+      lastVisit: '',
+      activeSkin: 'default',
+      referralsCount: 0,
+      magnetPhoto: '',
+      magnetCaption: 'Наш холодос',
+      customColors: { c1: '#e0e7ff', c2: '#c7d2fe', border: '#4f46e5' }
+    };
+
+    let state = {
+      items: [],
+      shopping: [],
+      note: 'Проверить молоко и яйца перед вечером!'
+    };
+
+    function toDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysToDateStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days));
+      return toDateStr(d);
+    }
+
+    function getDaysDiff(expiryDateStr) {
+      if (!expiryDateStr) return 99;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryDateStr + 'T00:00:00');
+      return Math.round((exp - today) / 86400000);
+    }
+
+    function updateDoorClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+      const weekdays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+      document.getElementById('clockDate').textContent = `${now.getDate()} ${months[now.getMonth()]}`;
+      document.getElementById('clockWeekday').textContent = weekdays[now.getDay()];
+    }
+
+    function init() {
+      updateDoorClock();
+      setInterval(updateDoorClock, 15000);
+
+      loadUserMeta();
+      updateDailyStreak();
+      processStartParams();
+      applyActiveSkin();
+
+      loadLocal();
+      if (!state.items.length && !localStorage.getItem('fridge_v4_init')) {
+        seedDemoItems();
+      }
+      renderAll();
+
+      if (roomId && db) {
+        connectRoom(roomId);
+      }
+      syncReferralCountFromDb();
+    }
+
+    function loadUserMeta() {
+      try {
+        const raw = localStorage.getItem('fridge_user_meta_v1');
+        if (raw) userMeta = { ...userMeta, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveUserMeta() {
+      localStorage.setItem('fridge_user_meta_v1', JSON.stringify(userMeta));
+      document.getElementById('streakBadge').textContent = `🔥 ${userMeta.streak} дн. подряд`;
+      document.getElementById('refMiniCount').textContent = userMeta.referralsCount;
+    }
+
+    function updateDailyStreak() {
+      const today = toDateStr(new Date());
+      const yesterday = addDaysToDateStr(-1);
+      if (userMeta.lastVisit !== today) {
+        userMeta.streak = (userMeta.lastVisit === yesterday) ? userMeta.streak + 1 : 1;
+        userMeta.lastVisit = today;
+      }
+      saveUserMeta();
+    }
+
+    function processStartParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const startParam = tg?.initDataUnsafe?.start_param || urlParams.get('startapp') || '';
+      if (startParam.startsWith('fridge_')) {
+        roomId = startParam.replace('fridge_', '');
+        localStorage.setItem('fridge_room_id', roomId);
+      }
+      if (startParam.startsWith('ref_') && db) {
+        const inviterId = startParam.replace('ref_', '');
+        if (inviterId && inviterId !== myUserId && !localStorage.getItem('fridge_ref_claimed')) {
+          localStorage.setItem('fridge_ref_claimed', '1');
+          db.ref(`fridge_refs/${inviterId}/${myUserId}`).set(true);
+        }
+      }
+    }
+
+    function syncReferralCountFromDb() {
+      if (!db) return;
+      db.ref(`fridge_refs/${myUserId}`).on('value', snap => {
+        const val = snap.val();
+        userMeta.referralsCount = val ? Object.keys(val).length : 0;
+        saveUserMeta();
+      });
+    }
+
+    function seedDemoItems() {
+      state.items = [
+        { id: 1, emoji: '🥛', name: 'Молоко', shelf: 'essential', qty: '1 л', expiryDate: addDaysToDateStr(2), trackOpen: true, isOpen: false, openDays: 3 },
+        { id: 2, emoji: '🥚', name: 'Яйца', shelf: 'essential', qty: '10 шт', expiryDate: addDaysToDateStr(14), trackOpen: false, isOpen: false, openDays: 14 },
+        { id: 3, emoji: '🍞', name: 'Хлеб', shelf: 'essential', qty: '1 шт', expiryDate: addDaysToDateStr(1), trackOpen: false, isOpen: false, openDays: 3 },
+        { id: 4, emoji: '🧀', name: 'Сыр твёрдый', shelf: 'top', qty: '250 г', expiryDate: addDaysToDateStr(6), trackOpen: true, isOpen: true, openDays: 7 },
+        { id: 5, emoji: '🍗', name: 'Курица', shelf: 'mid', qty: '1 кг', expiryDate: addDaysToDateStr(2), trackOpen: true, isOpen: false, openDays: 2 },
+        { id: 6, emoji: '🍅', name: 'Помидоры', shelf: 'veggie', qty: '500 г', expiryDate: addDaysToDateStr(-1), trackOpen: false, isOpen: false, openDays: 5 },
+        { id: 7, emoji: '🥟', name: 'Пельмени', shelf: 'freezer', qty: '1 пачка', expiryDate: addDaysToDateStr(60), trackOpen: false, isOpen: false, openDays: 60 }
+      ];
+      state.shopping = [{ id: 101, name: '🧈 Масло сливочное', done: false }];
+      localStorage.setItem('fridge_v4_init', '1');
+      saveState();
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem('fridge_state_v4');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.items = parsed.items || [];
+          state.shopping = parsed.shopping || [];
+          state.note = parsed.note || state.note;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem('fridge_state_v4', JSON.stringify(state));
+      renderAll();
+      if (roomId && roomRef && db) {
+        roomRef.set(state);
+      }
+    }
+
+    // --- СКИНЫ И МАГНИТИКИ ---
+    function applyActiveSkin() {
+      document.body.className = '';
+      const cab = document.getElementById('fridgeCabinet');
+      const door = document.getElementById('fridgeDoor');
+      const handle = document.getElementById('fridgeHandle');
+      cab.style.background = '';
+      cab.style.borderColor = '';
+      door.style.background = '';
+      handle.style.background = '';
+
+      if (userMeta.activeSkin === 'custom') {
+        const { c1, c2, border } = userMeta.customColors;
+        const grad = `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)`;
+        cab.style.background = grad;
+        cab.style.borderColor = border;
+        door.style.background = grad;
+        handle.style.background = border;
+      } else if (userMeta.activeSkin !== 'default') {
+        document.body.classList.add('skin-' + userMeta.activeSkin);
+      }
+    }
+
+    function openSkinsModal() {
+      const grid = document.getElementById('skinsGrid');
+      grid.innerHTML = SKINS.map(s => {
+        const unlocked = userMeta.streak >= s.reqStreak;
+        const active = userMeta.activeSkin === s.id;
+        return `
+          <div class="skin-card ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}" onclick="selectSkin('${s.id}', ${s.reqStreak})">
+            <div style="font-size: 13px; font-weight: 700;">${unlocked ? '✅' : '🔒'} ${s.name}</div>
+            <div style="font-size: 11px; color: var(--hint); margin-top: 2px;">${s.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('refProgressBadge').textContent = `${userMeta.referralsCount} / 10 друзей`;
+      document.getElementById('customBuilderControls').classList.toggle('hidden', userMeta.referralsCount < 10);
+      document.getElementById('skinsModal').style.display = 'flex';
+    }
+
+    function selectSkin(skinId, reqStreak) {
+      if (userMeta.streak < reqStreak) {
+        alert(`Этот стиль откроется при посещении ${reqStreak} дн. подряд! Сейчас: ${userMeta.streak} дн.`);
+        return;
+      }
+      userMeta.activeSkin = skinId;
+      saveUserMeta();
+      applyActiveSkin();
+      openSkinsModal();
+    }
+
+    function applyCustomBuilder() {
+      userMeta.customColors = {
+        c1: document.getElementById('customColor1').value,
+        c2: document.getElementById('customColor2').value,
+        border: document.getElementById('customBorderColor').value
+      };
+      userMeta.activeSkin = 'custom';
+      saveUserMeta();
+      applyActiveSkin();
+    }
+
+    function shareReferralLink() {
+      const link = `https://t.me/${BOT_USERNAME}?startapp=ref_${myUserId}`;
+      const text = `🧊 Зацени интерактивный «Мой Холодильник» прямо в Telegram! Можно вешать фотки-магнитики, следить за сроками еды и вести общую корзину:`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, '_blank');
+    }
+
+    function triggerPhotoMagnet() {
+      document.getElementById('magnetFileInput').click();
+    }
+
+    function handleMagnetUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 160;
+          canvas.height = 160;
+          canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
+          userMeta.magnetPhoto = canvas.toDataURL('image/jpeg', 0.75);
+          const cap = prompt('Подпись на магнитике:', userMeta.magnetCaption) || 'Мы ❤️';
+          userMeta.magnetCaption = cap.slice(0, 16);
+          saveUserMeta();
+          renderPolaroid();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPolaroid() {
+      const prevEl = document.getElementById('polaroidPreview');
+      const capEl = document.getElementById('polaroidCaption');
+      if (userMeta.magnetPhoto) {
+        prevEl.innerHTML = `<img src="${userMeta.magnetPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:2px;" />`;
+        capEl.textContent = userMeta.magnetCaption;
+      } else {
+        prevEl.textContent = '📷 Фото';
+        capEl.textContent = 'Магнитик';
+      }
+    }
+
+    function openCoffeeModal(event) {
+      event.stopPropagation();
+      document.getElementById('coffeeModal').style.display = 'flex';
+    }
+
+    // --- ИНТЕРФЕЙС ---
+    function toggleDoor(open) {
+      document.getElementById('fridgeDoor').classList.toggle('open', open);
+    }
+
+    function editStickerNote(event) {
+      event.stopPropagation();
+      const updated = prompt('Заметка на дверце холодильника:', state.note);
+      if (updated !== null) {
+        state.note = updated.trim() || 'Всё под контролем 👍';
+        saveState();
+      }
+    }
+
+    function switchTab(tab) {
+      ['fridge', 'calendar', 'shop', 'recipes'].forEach(t => {
+        const viewId = 'view' + t.charAt(0).toUpperCase() + t.slice(1);
+        const tabId = 'tab' + t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(viewId).classList.toggle('hidden', t !== tab);
+        document.getElementById(tabId).classList.toggle('active', t === tab);
+      });
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'recipes') renderRecipes();
+    }
+
+    // --- КАТАЛОГ И ДОБАВЛЕНИЕ ПРОДУКТОВ ---
+    function openAddModal(shelf) {
+      activeFoodCat = 'all';
+      document.getElementById('presetSearchInput').value = '';
+      renderFoodCatPills();
+      renderPresetGrid();
+
+      document.getElementById('foodEmojiInput').value = '🍽';
+      document.getElementById('foodNameInput').value = '';
+      document.getElementById('foodQtyInput').value = '1 шт';
+      document.getElementById('foodShelfSelect').value = shelf || 'top';
+      document.getElementById('foodExpiryDateInput').value = addDaysToDateStr(5);
+      document.getElementById('foodDaysPreset').value = '';
+      document.getElementById('foodTrackOpenCheck').checked = false;
+      document.getElementById('openDaysRow').classList.add('hidden');
+      document.getElementById('foodOpenDaysInput').value = 3;
+
+      document.getElementById('addFoodModal').style.display = 'flex';
+    }
+
+    function renderFoodCatPills() {
+      document.getElementById('foodCatPills').innerHTML = FOOD_CATEGORIES.map(c => `
+        <div class="cat-pill ${c.id === activeFoodCat ? 'active' : ''}" onclick="setFoodCat('${c.id}')">${c.label}</div>
+      `).join('');
+    }
+
+    function setFoodCat(catId) {
+      activeFoodCat = catId;
+      renderFoodCatPills();
+      renderPresetGrid();
+    }
+
+    function renderPresetGrid() {
+      const q = (document.getElementById('presetSearchInput').value || '').trim().toLowerCase();
+      const filtered = PRESETS.filter(p => {
+        const matchCat = activeFoodCat === 'all' || p.cat === activeFoodCat;
+        const matchQuery = !q || p.name.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById('presetGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:12px;color:var(--hint);padding:14px;">Ничего не найдено — впиши название ниже</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const realIdx = PRESETS.indexOf(p);
+        return `
+          <div class="preset-btn" onclick="selectPreset(${realIdx}, this)">
+            <span>${p.emoji}</span>
+            <small>${p.name}</small>
+            <em>~${p.days} дн.</em>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPreset(index, el) {
+      const p = PRESETS[index];
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('foodEmojiInput').value = p.emoji;
+      document.getElementById('foodNameInput').value = p.name;
+      document.getElementById('foodQtyInput').value = p.qty;
+      document.getElementById('foodShelfSelect').value = p.shelf;
+      document.getElementById('foodExpiryDateInput').value = addDaysToDateStr(p.days);
+      document.getElementById('foodTrackOpenCheck').checked = !!p.trackOpen;
+      document.getElementById('foodOpenDaysInput').value = p.openDays || 3;
+      toggleOpenDaysRow();
+    }
+
+    function applyDaysPreset(days) {
+      if (days) document.getElementById('foodExpiryDateInput').value = addDaysToDateStr(days);
+    }
+
+    function toggleOpenDaysRow() {
+      const checked = document.getElementById('foodTrackOpenCheck').checked;
+      document.getElementById('openDaysRow').classList.toggle('hidden', !checked);
+    }
+
+    function confirmAddFood() {
+      const emoji = document.getElementById('foodEmojiInput').value.trim() || '🍽';
+      const name = document.getElementById('foodNameInput').value.trim();
+      const qty = document.getElementById('foodQtyInput').value.trim() || '1 шт';
+      const shelf = document.getElementById('foodShelfSelect').value;
+      const expiryDate = document.getElementById('foodExpiryDateInput').value || addDaysToDateStr(5);
+      const trackOpen = document.getElementById('foodTrackOpenCheck').checked;
+      const openDays = parseInt(document.getElementById('foodOpenDaysInput').value, 10) || 3;
+
+      if (!name) {
+        alert('Выбери продукт из списка или введи название');
+        return;
+      }
+
+      state.items.push({
+        id: Date.now(),
+        emoji,
+        name,
+        shelf,
+        qty,
+        expiryDate,
+        trackOpen,
+        isOpen: false,
+        openDays
+      });
+
+      state.shopping = state.shopping.filter(s => !s.name.toLowerCase().includes(name.toLowerCase()));
+      closeModal('addFoodModal');
+      saveState();
+    }
+
+    function openItemAction(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      selectedItemId = id;
+
+      const diff = getDaysDiff(item.expiryDate);
+      let statusText = diff < 0
+        ? `🚨 Испортился ${Math.abs(diff)} дн. назад (${item.expiryDate})`
+        : (diff === 0 ? `⏳ Истекает сегодня (${item.expiryDate})` : `✅ Годен ещё ${diff} дн. (до ${item.expiryDate})`);
+
+      if (item.trackOpen) statusText += item.isOpen ? ' • 🔓 Открыт' : ' • 🔒 Закрыт';
+
+      document.getElementById('actEmoji').textContent = item.emoji;
+      document.getElementById('actName').textContent = item.name;
+      document.getElementById('actMeta').textContent = statusText;
+      document.getElementById('actQtyInput').value = item.qty;
+
+      const openBox = document.getElementById('actOpenToggleBox');
+      const openBtn = document.getElementById('actOpenToggleBtn');
+      if (item.trackOpen) {
+        openBox.classList.remove('hidden');
+        openBtn.textContent = item.isOpen
+          ? '🔒 Отметить как закрытый'
+          : `🔓 Открыли упаковку (срок станет ${item.openDays} дн.)`;
+      } else {
+        openBox.classList.add('hidden');
+      }
+
+      const consumeContainer = document.getElementById('actConsumeButtons');
+      if (item.shelf === 'essential') {
+        consumeContainer.innerHTML = `
+          <button class="primary" onclick="consumeItem(true)">⭐ Закончилось → авто-добавить в корзину</button>
+          <button class="secondary" onclick="consumeItem(false)">🗑 Убрать без добавления в корзину</button>
+        `;
+      } else {
+        consumeContainer.innerHTML = `
+          <button class="primary" onclick="consumeItem(false)">😋 Съели / Убрать с полки</button>
+          <button class="secondary" onclick="consumeItem(true)">🛒 Съели и добавить в корзину</button>
+        `;
+      }
+
+      document.getElementById('itemActionModal').style.display = 'flex';
+    }
+
+    function toggleItemOpenedState() {
+      state.items = state.items.map(item => {
+        if (item.id !== selectedItemId) return item;
+        const nextOpen = !item.isOpen;
+        let newExpiry = item.expiryDate;
+        if (nextOpen) {
+          const openExpiry = addDaysToDateStr(item.openDays || 3);
+          if (openExpiry < newExpiry) newExpiry = openExpiry;
+        }
+        return { ...item, isOpen: nextOpen, expiryDate: newExpiry };
+      });
+      closeModal('itemActionModal');
+      saveState();
+    }
+
+    function updateItemQty() {
+      const newQty = document.getElementById('actQtyInput').value.trim();
+      if (!newQty) return;
+      state.items = state.items.map(i => i.id === selectedItemId ? { ...i, qty: newQty } : i);
+      closeModal('itemActionModal');
+      saveState();
+    }
+
+    function consumeItem(addToShop) {
+      const item = state.items.find(i => i.id === selectedItemId);
+      if (!item) return;
+      state.items = state.items.filter(i => i.id !== selectedItemId);
+      if (addToShop) {
+        const exists = state.shopping.some(s => s.name.toLowerCase().includes(item.name.toLowerCase()));
+        if (!exists) {
+          state.shopping.push({ id: Date.now(), name: `${item.emoji} ${item.name}`, done: false });
+        }
+      }
+      closeModal('itemActionModal');
+      saveState();
+    }
+
+    // --- РАСШИРЕННЫЙ РАСПОЗНАВАТЕЛЬ ШТРИХКОДОВ ---
+    function openBarcodeScanner() {
+      document.getElementById('barcodeModal').style.display = 'flex';
+      document.getElementById('barcodeStatus').textContent = '';
+      if (window.Html5Qrcode) {
+        html5BarcodeScanner = new Html5Qrcode("barcode-reader");
+        html5BarcodeScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 240, height: 120 } },
+          (decodedText) => lookupBarcode(decodedText),
+          () => {}
+        ).catch(() => {
+          document.getElementById('barcodeStatus').textContent = 'Камера недоступна — введи цифры штрихкода вручную';
+        });
+      }
+    }
+
+    function closeBarcodeScanner() {
+      document.getElementById('barcodeModal').style.display = 'none';
+      if (html5BarcodeScanner) {
+        html5BarcodeScanner.stop().catch(() => {});
+        html5BarcodeScanner = null;
+      }
+    }
+
+    async function lookupBarcode(code) {
+      const cleanCode = (code || '').trim();
+      if (!cleanCode) return;
+      const statusEl = document.getElementById('barcodeStatus');
+      statusEl.textContent = '⏳ Ищем товар в базе...';
+
+      const cache = JSON.parse(localStorage.getItem('barcode_cache_v2') || '{}');
+      if (cache[cleanCode]) {
+        applyScannedProduct(cache[cleanCode]);
+        closeBarcodeScanner();
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanCode}.json`);
+        const data = await res.json();
+        if (data && data.status === 1 && data.product) {
+          const p = data.product;
+          const title = p.product_name_ru || p.product_name || 'Товар по штрихкоду';
+          const guessed = guessProductCategory(title);
+          const prodObj = { name: title, ...guessed };
+          cache[cleanCode] = prodObj;
+          localStorage.setItem('barcode_cache_v2', JSON.stringify(cache));
+          applyScannedProduct(prodObj);
+          closeBarcodeScanner();
+        } else {
+          statusEl.textContent = 'Не найдено в базе. Выбери из каталога или впиши название!';
+        }
+      } catch (e) {
+        statusEl.textContent = 'Ошибка сети при поиске.';
+      }
+    }
+
+    function guessProductCategory(title) {
+      const t = title.toLowerCase();
+      if (t.includes('молок') || t.includes('кефир') || t.includes('ряженк') || t.includes('сливк'))
+        return { emoji: '🥛', shelf: 'essential', days: 7, trackOpen: true, openDays: 3 };
+      if (t.includes('йогурт') || t.includes('творог') || t.includes('сметан') || t.includes('сырок'))
+        return { emoji: '🥣', shelf: 'top', days: 7, trackOpen: true, openDays: 3 };
+      if (t.includes('сыр') || t.includes('моцарел') || t.includes('брынз'))
+        return { emoji: '🧀', shelf: 'top', days: 14, trackOpen: true, openDays: 6 };
+      if (t.includes('масло слив'))
+        return { emoji: '🧈', shelf: 'essential', days: 25, trackOpen: true, openDays: 14 };
+      if (t.includes('масло подсолн') || t.includes('масло оливк') || t.includes('масло растит'))
+        return { emoji: '🌻', shelf: 'essential', days: 180, trackOpen: true, openDays: 90 };
+      if (t.includes('яйц'))
+        return { emoji: '🥚', shelf: 'essential', days: 20, trackOpen: false, openDays: 20 };
+      if (t.includes('хлеб') || t.includes('батон') || t.includes('багет') || t.includes('лаваш'))
+        return { emoji: '🍞', shelf: 'essential', days: 4, trackOpen: false, openDays: 4 };
+      if (t.includes('пельмен') || t.includes('вареник') || t.includes('хинкал') || t.includes('мант') || t.includes('наггетс'))
+        return { emoji: '🥟', shelf: 'freezer', days: 90, trackOpen: false, openDays: 90 };
+      if (t.includes('морожен'))
+        return { emoji: '🍦', shelf: 'freezer', days: 60, trackOpen: false, openDays: 60 };
+      if (t.includes('кревет') || t.includes('кальмар') || t.includes('миди'))
+        return { emoji: '🦐', shelf: 'freezer', days: 60, trackOpen: false, openDays: 60 };
+      if (t.includes('куриц') || t.includes('филе') || t.includes('индейк') || t.includes('бедр'))
+        return { emoji: '🍗', shelf: 'mid', days: 3, trackOpen: true, openDays: 2 };
+      if (t.includes('мяс') || t.includes('свинин') || t.includes('говядин') || t.includes('фарш') || t.includes('шашлык'))
+        return { emoji: '🥩', shelf: 'mid', days: 3, trackOpen: true, openDays: 2 };
+      if (t.includes('колбас') || t.includes('сосиск') || t.includes('сардельк') || t.includes('бекон') || t.includes('ветчин') || t.includes('буженин'))
+        return { emoji: '🌭', shelf: 'mid', days: 12, trackOpen: true, openDays: 4 };
+      if (t.includes('шпрот') || t.includes('тунец') || t.includes('сайр') || t.includes('лосос') || t.includes('форел') || t.includes('сельдь') || t.includes('селед') || t.includes('рыб'))
+        return { emoji: '🐟', shelf: 'top', days: 20, trackOpen: true, openDays: 3 };
+      if (t.includes('икр'))
+        return { emoji: '🟠', shelf: 'top', days: 30, trackOpen: true, openDays: 3 };
+      if (t.includes('майонез') || t.includes('соус') || t.includes('горчиц') || t.includes('хрен') || t.includes('аджик'))
+        return { emoji: '🥫', shelf: 'mid', days: 60, trackOpen: true, openDays: 21 };
+      if (t.includes('кетчуп') || t.includes('томатн'))
+        return { emoji: '🍅', shelf: 'mid', days: 90, trackOpen: true, openDays: 21 };
+      if (t.includes('оливк') || t.includes('маслин'))
+        return { emoji: '🫒', shelf: 'mid', days: 180, trackOpen: true, openDays: 5 };
+      if (t.includes('горош') || t.includes('кукуруз') || t.includes('фасол'))
+        return { emoji: '🌽', shelf: 'mid', days: 365, trackOpen: true, openDays: 3 };
+      if (t.includes('огурц'))
+        return { emoji: '🥒', shelf: 'veggie', days: 7, trackOpen: true, openDays: 10 };
+      if (t.includes('помидор') || t.includes('томат'))
+        return { emoji: '🍅', shelf: 'veggie', days: 5, trackOpen: false, openDays: 5 };
+      if (t.includes('сок') || t.includes('морс') || t.includes('нектар'))
+        return { emoji: '🧃', shelf: 'top', days: 90, trackOpen: true, openDays: 3 };
+      if (t.includes('кола') || t.includes('лимонад') || t.includes('газиров') || t.includes('напиток'))
+        return { emoji: '🥤', shelf: 'top', days: 120, trackOpen: true, openDays: 4 };
+      if (t.includes('пив') || t.includes('сидр'))
+        return { emoji: '🍺', shelf: 'top', days: 90, trackOpen: true, openDays: 1 };
+      if (t.includes('вино') || t.includes('шампан') || t.includes('игрист'))
+        return { emoji: '🥂', shelf: 'top', days: 365, trackOpen: true, openDays: 3 };
+      if (t.includes('шоколад') || t.includes('конфет') || t.includes('торт') || t.includes('пирожн'))
+        return { emoji: '🍰', shelf: 'top', days: 14, trackOpen: false, openDays: 14 };
+
+      return { emoji: '📦', shelf: 'top', days: 14, trackOpen: false, openDays: 7 };
+    }
+
+    function applyScannedProduct(prod) {
+      document.getElementById('foodNameInput').value = prod.name;
+      document.getElementById('foodEmojiInput').value = prod.emoji;
+      document.getElementById('foodShelfSelect').value = prod.shelf;
+      document.getElementById('foodExpiryDateInput').value = addDaysToDateStr(prod.days || 7);
+      document.getElementById('foodTrackOpenCheck').checked = !!prod.trackOpen;
+      document.getElementById('foodOpenDaysInput').value = prod.openDays || 3;
+      toggleOpenDaysRow();
+    }
+
+    async function scanExpiryFromPhoto(event) {
+      const file = event.target.files[0];
+      if (!file || !window.Tesseract) return;
+      const dateInput = document.getElementById('foodExpiryDateInput');
+      alert('⏳ Распознаём дату с фото, подожди 3–5 секунд...');
+      try {
+        const result = await Tesseract.recognize(file, 'eng+rus');
+        const match = (result.data.text || '').match(/(\d{2})[\.\/\-](\d{2})[\.\/\-](\d{2,4})/);
+        if (match) {
+          let year = match[3].length === 2 ? '20' + match[3] : match[3];
+          const isoDate = `${year}-${match[2]}-${match[1]}`;
+          if (!isNaN(new Date(isoDate).getTime())) {
+            dateInput.value = isoDate;
+            alert(`✅ Нашли дату на упаковке: ${match[1]}.${match[2]}.${year}`);
+            return;
+          }
+        }
+        alert('Не удалось чётко прочитать дату с фото. Выбери её вручную.');
+      } catch (e) {}
+    }
+
+    // --- КАЛЕНДАРЬ ---
+    function changeCalMonth(delta) {
+      calCurrentDate.setMonth(calCurrentDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function selectCalDay(dateStr) {
+      calSelectedDateStr = dateStr;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calCurrentDate.getFullYear();
+      const month = calCurrentDate.getMonth();
+      const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+      document.getElementById('calMonthTitle').textContent = `${monthNames[month]} ${year}`;
+
+      const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      document.getElementById('calWeekdays').innerHTML = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('');
+
+      const firstDay = new Date(year, month, 1);
+      let startOffset = firstDay.getDay() - 1;
+      if (startOffset < 0) startOffset = 6;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = toDateStr(new Date());
+
+      let cellsHtml = '';
+      for (let i = 0; i < startOffset; i++) cellsHtml += `<div></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const expiringItems = state.items.filter(item => item.expiryDate === dStr);
+        let dotHtml = '';
+        if (expiringItems.length > 0) {
+          const diff = getDaysDiff(dStr);
+          const colorClass = diff < 0 ? 'red' : (diff <= 3 ? 'orange' : 'green');
+          dotHtml = `<div class="cal-dot ${colorClass}"></div>`;
+        }
+        cellsHtml += `
+          <div class="cal-day ${dStr === calSelectedDateStr ? 'selected' : ''} ${dStr === todayStr ? 'today' : ''}" onclick="selectCalDay('${dStr}')">
+            ${day}${dotHtml}
+          </div>
+        `;
+      }
+      document.getElementById('calDaysGrid').innerHTML = cellsHtml;
+
+      document.getElementById('calSelectedDayTitle').textContent = `Истекают ${calSelectedDateStr}:`;
+      const dayItems = state.items.filter(i => i.expiryDate === calSelectedDateStr);
+      const listEl = document.getElementById('calDayItemsList');
+
+      if (!dayItems.length) {
+        listEl.innerHTML = '<div style="font-size:13px;color:var(--hint);text-align:center;padding:10px;">В этот день ничего не портится 👍</div>';
+      } else {
+        listEl.innerHTML = dayItems.map(item => `
+          <div class="shop-item" onclick="openItemAction(${item.id})" style="cursor:pointer;">
+            <div class="shop-left"><span>${item.emoji}</span><span>${item.name} (${item.qty})</span></div>
+            <span style="font-size:12px;color:var(--btn);">Открыть →</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- КОРЗИНА ПОКУПОК ---
+    function addShopItem() {
+      const input = document.getElementById('shopInput');
+      const name = input.value.trim();
+      if (!name) return;
+      state.shopping.push({ id: Date.now(), name, done: false });
+      input.value = '';
+      saveState();
+    }
+
+    function toggleShopDone(id) {
+      state.shopping = state.shopping.map(s => s.id === id ? { ...s, done: !s.done } : s);
+      saveState();
+    }
+
+    function removeShopItem(id) {
+      state.shopping = state.shopping.filter(s => s.id !== id);
+      saveState();
+    }
+
+    function copyShopList() {
+      const active = state.shopping.filter(s => !s.done);
+      if (!active.length) {
+        alert('Корзина пуста');
+        return;
+      }
+      const text = '🛒 Купить домой:\n\n' + active.map(s => `• ${s.name}`).join('\n') + `\n\nСобрано в @${BOT_USERNAME} 🧊`;
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      alert('Список скопирован!');
+    }
+
+    // --- СЕМЕЙНАЯ СИНХРОНИЗАЦИЯ ---
+    function openSyncModal() {
+      document.getElementById('syncInactive').classList.toggle('hidden', !!roomId);
+      document.getElementById('syncActive').classList.toggle('hidden', !roomId);
+      if (roomId) document.getElementById('activeRoomLabel').textContent = roomId;
+      document.getElementById('syncModal').style.display = 'flex';
+    }
+
+    function createFamilyRoom() {
+      if (!db) {
+        alert('Синхронизация заработает сразу после заливки на GitHub Pages.');
+        return;
+      }
+      const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+      roomId = code;
+      localStorage.setItem('fridge_room_id', code);
+      db.ref('fridges/' + code).set(state).then(() => connectRoom(code));
+    }
+
+    function joinFamilyRoom() {
+      if (!db) return;
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (!code) return;
+      roomId = code;
+      localStorage.setItem('fridge_room_id', code);
+      connectRoom(code);
+    }
+
+    function connectRoom(code) {
+      if (!db) return;
+      if (roomRef) roomRef.off();
+      roomRef = db.ref('fridges/' + code);
+      roomRef.on('value', snap => {
+        const data = snap.val();
+        if (!data) {
+          leaveFamilyRoom();
+          return;
+        }
+        state.items = data.items || [];
+        state.shopping = data.shopping || [];
+        state.note = data.note || '';
+        localStorage.setItem('fridge_state_v4', JSON.stringify(state));
+        openSyncModal();
+        closeModal('syncModal');
+        renderAll();
+      });
+    }
+
+    function shareFamilyRoom() {
+      if (!roomId) return;
+      const link = `https://t.me/${BOT_USERNAME}?startapp=fridge_${roomId}`;
+      const text = `🧊 Залетай в наш общий холодильник (код: ${roomId})! Будем вместе отмечать продукты и корзину покупок.`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, '_blank');
+    }
+
+    function leaveFamilyRoom() {
+      if (roomRef) roomRef.off();
+      roomRef = null;
+      roomId = null;
+      localStorage.removeItem('fridge_room_id');
+      loadLocal();
+      renderAll();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    // --- РЕНДЕР ---
+    function renderAll() {
+      renderPolaroid();
+      renderDoorExpiring();
+      renderShelves();
+      renderShopping();
+      renderRecipes();
+      if (!document.getElementById('viewCalendar').classList.contains('hidden')) {
+        renderCalendar();
+      }
+    }
+
+    function renderDoorExpiring() {
+      const expiringSoon = state.items
+        .map(item => ({ ...item, diff: getDaysDiff(item.expiryDate) }))
+        .filter(item => item.diff <= 3)
+        .sort((a, b) => a.diff - b.diff);
+
+      document.getElementById('doorExpCount').textContent = expiringSoon.length;
+      const listEl = document.getElementById('doorExpList');
+
+      if (!expiringSoon.length) {
+        listEl.innerHTML = '<div style="font-size:11px;color:#16a34a;font-weight:600;">✅ В ближайшие 3 дня ничего не пропадёт</div>';
+      } else {
+        listEl.innerHTML = expiringSoon.map(item => {
+          let label = item.diff < 0
+            ? `Просрочено (${Math.abs(item.diff)} дн.)`
+            : (item.diff === 0 ? 'Сегодня последний день!' : `Через ${item.diff} дн.`);
+          return `
+            <div class="door-exp-row ${item.diff < 0 ? '' : 'soon'}">
+              <span><strong>${item.emoji} ${item.name}</strong></span>
+              <span style="font-size:10px;font-weight:700;color:${item.diff < 0 ? '#dc2626' : '#d97706'};">${label}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('stickerContent').innerHTML = `<strong>📌 Заметка:</strong> ${state.note}`;
+    }
+
+    function renderShelves() {
+      ['essential', 'top', 'mid', 'veggie', 'freezer'].forEach(shelfKey => {
+        const container = document.getElementById('shelf-' + shelfKey);
+        const shelfItems = state.items.filter(i => i.shelf === shelfKey);
+
+        if (!shelfItems.length) {
+          container.innerHTML = `<div class="empty-shelf-hint">Пусто — нажми «+ Добавить»</div>`;
+          return;
+        }
+
+        container.innerHTML = shelfItems.map(item => {
+          const diff = getDaysDiff(item.expiryDate);
+          let statusClass = diff < 0 ? 'expired' : (diff <= 3 ? 'expiring-soon' : '');
+          let badges = (diff < 0 ? '🪰' : (diff <= 3 ? '⏳' : '')) + (item.trackOpen && item.isOpen ? '🔓' : '');
+
+          return `
+            <div class="food-item ${statusClass}" onclick="openItemAction(${item.id})">
+              ${badges ? `<div class="status-badges">${badges}</div>` : ''}
+              <span class="food-emoji">${item.emoji}</span>
+              <div class="food-name">${item.name}</div>
+              <div class="food-qty">${item.qty}</div>
+            </div>
+          `;
+        }).join('');
+      });
+    }
+
+    function renderShopping() {
+      const container = document.getElementById('shopListContainer');
+      const badge = document.getElementById('shopBadge');
+      const activeCount = state.shopping.filter(s => !s.done).length;
+
+      badge.textContent = activeCount;
+      badge.classList.toggle('hidden', activeCount === 0);
+
+      if (!state.shopping.length) {
+        container.innerHTML = '<div style="text-align:center;color:var(--hint);font-size:13px;padding:12px;">Корзина пуста</div>';
+        return;
+      }
+
+      container.innerHTML = state.shopping.map(s => `
+        <div class="shop-item">
+          <div class="shop-left" onclick="toggleShopDone(${s.id})" style="cursor:pointer; ${s.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">
+            <span>${s.done ? '✅' : '⬜'}</span>
+            <span>${s.name}</span>
+          </div>
+          <span style="color:var(--hint);cursor:pointer;padding:4px;" onclick="removeShopItem(${s.id})">✕</span>
+        </div>
+      `).join('');
+    }
+
+    function setRecipeCat(catId) {
+      activeRecipeCat = catId;
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      document.getElementById('recipeCatPills').innerHTML = RECIPE_CATEGORIES.map(c => `
+        <div class="cat-pill ${c.id === activeRecipeCat ? 'active' : ''}" onclick="setRecipeCat('${c.id}')">${c.label}</div>
+      `).join('');
+
+      const container = document.getElementById('recipesContainer');
+      const haveNames = state.items.map(i => i.name.toLowerCase());
+
+      const filteredDb = RECIPES_DB.filter(r => activeRecipeCat === 'all' || r.cat === activeRecipeCat);
+
+      const scored = filteredDb.map(r => {
+        const matched = r.needs.filter(n => haveNames.some(h => h.includes(n) || n.includes(h)));
+        const missing = r.needs.filter(n => !haveNames.some(h => h.includes(n) || n.includes(h)));
+        return { ...r, matched, missing };
+      }).sort((a, b) => {
+        if (a.missing.length !== b.missing.length) return a.missing.length - b.missing.length;
+        return b.matched.length - a.matched.length;
+      });
+
+      const catLabels = {
+        breakfast: '🍳 Завтрак',
+        soup: '🍲 Первое / Суп',
+        main: '🍗 Основное блюдо',
+        salad: '🥗 Салат / Застолье'
+      };
+
+      container.innerHTML = scored.map(r => `
+        <div class="recipe-card ${r.missing.length ? 'partial' : ''}">
+          <div class="recipe-cat">${catLabels[r.cat] || ''}</div>
+          <div class="recipe-title">${r.title}</div>
+          <div class="recipe-tags">
+            ${r.matched.length ? `✅ Есть: ${r.matched.join(', ')}` : '⚪ Пока нет основных ингредиентов'}
+            ${r.missing.length ? `<br>🛒 Докупить: ${r.missing.join(', ')}` : '<br>🔥 Все продукты уже в холодильнике!'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>
