@@ -68,8 +68,7 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding: 12px;
-      padding-bottom: 60px;
+      padding: 10px 12px 56px;
       min-height: 100vh;
     }
 
@@ -77,7 +76,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       gap: 6px;
     }
 
@@ -114,7 +113,7 @@
       padding: 4px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .tab-btn {
@@ -143,10 +142,10 @@
       margin-left: 2px;
     }
 
-    /* --- КОРПУС ХОЛОДИЛЬНИКА --- */
+    /* --- УВЕЛИЧЕННЫЙ КОРПУС И ДВЕРЦА ХОЛОДИЛЬНИКА --- */
     .fridge-wrapper {
       position: relative;
-      max-width: 430px;
+      max-width: 440px;
       margin: 0 auto;
       perspective: 1200px;
     }
@@ -159,7 +158,7 @@
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
       position: relative;
       overflow: hidden;
-      min-height: 550px;
+      min-height: 615px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -172,7 +171,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       border: 2px inset rgba(148, 163, 184, 0.3);
       position: relative;
     }
@@ -193,8 +192,8 @@
       background: var(--fridge-shelf);
       border-bottom: 4px solid #bae6fd;
       border-radius: 10px;
-      padding: 6px 8px 7px;
-      min-height: 76px;
+      padding: 7px 8px 8px;
+      min-height: 84px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -250,7 +249,7 @@
       flex-wrap: wrap;
       gap: 6px;
       align-items: flex-end;
-      min-height: 44px;
+      min-height: 48px;
     }
 
     .food-item {
@@ -302,7 +301,7 @@
       color: #94a3b8;
       width: 100%;
       text-align: center;
-      padding: 8px 0;
+      padding: 10px 0;
     }
 
     /* --- ЗАКРЫТАЯ ДВЕРЦА --- */
@@ -315,7 +314,7 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 10px;
       cursor: pointer;
       transform-origin: left center;
       transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
@@ -332,9 +331,9 @@
     .door-handle {
       position: absolute;
       right: 11px;
-      top: 45%;
+      top: 44%;
       width: 9px;
-      height: 88px;
+      height: 96px;
       background: var(--fridge-handle);
       border-radius: 8px;
       box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.18);
@@ -346,7 +345,7 @@
       color: #38bdf8;
       border: 3px solid #475569;
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: 10px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -356,7 +355,7 @@
 
     .display-time {
       font-family: "Courier New", monospace;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
       color: #e0f2fe;
       text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
@@ -406,7 +405,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 88px;
+      max-height: 92px;
       overflow-y: auto;
     }
 
@@ -422,10 +421,11 @@
 
     .door-exp-row.soon { background: #fffbeb; }
 
+    /* Расширенная свободная зона дверцы для перетаскиваемых магнитиков */
     .magnets-playground {
       position: relative;
       flex: 1;
-      min-height: 165px;
+      min-height: 290px;
       margin-right: 14px;
       z-index: 3;
     }
@@ -434,38 +434,38 @@
       position: absolute;
       touch-action: none;
       cursor: grab;
-      transition: box-shadow 0.15s;
+      user-select: none;
     }
 
     .draggable-magnet:active {
       cursor: grabbing;
-      z-index: 20;
+      z-index: 25;
     }
 
+    /* Магнитик 1: Фото Polaroid */
     .polaroid-slot {
-      width: 82px;
+      width: 96px;
       background: #ffffff;
-      padding: 5px 5px 12px 5px;
+      padding: 6px 6px 14px 6px;
       border-radius: 4px;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
       transform: rotate(-3deg);
       text-align: center;
       color: #334155;
     }
 
     .polaroid-pin {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       background: #ef4444;
       border-radius: 50%;
-      margin: -2px auto 3px;
+      margin: -2px auto 4px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.4);
     }
 
     .polaroid-img {
-      width: 72px;
-      height: 66px;
-      object-fit: cover;
+      width: 84px;
+      height: 84px;
       border-radius: 2px;
       background: #f1f5f9;
       display: flex;
@@ -473,67 +473,68 @@
       justify-content: center;
       font-size: 11px;
       color: #64748b;
+      overflow: hidden;
     }
 
     .polaroid-caption {
-      font-size: 8px;
+      font-size: 9px;
       font-weight: 700;
-      margin-top: 3px;
+      margin-top: 4px;
       color: #475569;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    /* Магнитик 2: Стикер-записка */
     .sticker-note {
-      width: 175px;
+      width: 185px;
       background: #fef08a;
       color: #422006;
-      padding: 9px 10px;
+      padding: 10px 11px;
       border-radius: 4px 4px 14px 4px;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
       transform: rotate(1.5deg);
-      font-size: 11px;
+      font-size: 11.5px;
       line-height: 1.35;
     }
 
-    .coffee-magnet-standalone {
-      width: 48px;
-      height: 48px;
+    /* Магнитик 3: Крупная золотая монетка-магнитик с большой зоной нажатия */
+    .coin-magnet-standalone {
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
-      border: 2.5px solid #fb923c;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+      border: 3px solid #fde047;
+      box-shadow: 0 6px 14px rgba(180, 83, 9, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.65);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transform: rotate(7deg);
+      transform: rotate(6deg);
     }
 
-    .coffee-magnet-standalone span {
-      font-size: 18px;
+    .coin-magnet-standalone::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+    }
+
+    .coin-magnet-standalone span {
+      font-size: 24px;
       line-height: 1;
+      pointer-events: none;
     }
 
-    .coffee-magnet-standalone small {
-      font-size: 7px;
-      font-weight: 800;
-      color: #9a3412;
+    .coin-magnet-standalone small {
+      font-size: 7.5px;
+      font-weight: 900;
+      color: #451a03;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
       margin-top: 1px;
-    }
-
-    .open-prompt {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--btn);
-      background: rgba(255, 255, 255, 0.88);
-      padding: 8px;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-      z-index: 2;
+      pointer-events: none;
     }
 
     .close-door-bar {
@@ -632,7 +633,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
-      max-height: 165px;
+      max-height: 150px;
       overflow-y: auto;
       margin-bottom: 8px;
       padding-right: 2px;
@@ -666,6 +667,28 @@
       font-style: normal;
       font-size: 8px;
       color: var(--hint);
+    }
+
+    /* Плашка статуса после считывания штрихкода */
+    .scanned-banner {
+      background: #dcfce7;
+      border: 1.5px solid #22c55e;
+      color: #14532d;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scanned-banner.new-code {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
     }
 
     /* Календарь */
@@ -779,7 +802,6 @@
 
     .skin-card.locked { opacity: 0.68; }
 
-    /* Переключатели в настройках уведомлений */
     .setting-row {
       display: flex;
       justify-content: space-between;
@@ -882,26 +904,28 @@
             <div id="doorExpList" class="door-exp-list"></div>
           </div>
 
+          <!-- Игровая зона перетаскиваемых магнитиков -->
           <div id="magnetsPlayground" class="magnets-playground" onclick="event.stopPropagation()">
-            <div id="mag-photo" class="draggable-magnet polaroid-slot" style="left: 4px; top: 6px;">
+            <!-- Магнитик 1: Фото Polaroid -->
+            <div id="mag-photo" class="draggable-magnet polaroid-slot" style="left: 6px; top: 120px;">
               <div class="polaroid-pin"></div>
               <div id="polaroidPreview" class="polaroid-img">📷 Фото</div>
               <div id="polaroidCaption" class="polaroid-caption">Нажми</div>
               <input type="file" id="magnetFileInput" accept="image/*" style="display:none" onchange="handleMagnetUpload(event)" />
             </div>
 
-            <div id="mag-note" class="draggable-magnet sticker-note" style="left: 102px; top: 8px;">
+            <!-- Магнитик 2: Записка-стикер -->
+            <div id="mag-note" class="draggable-magnet sticker-note" style="left: 112px; top: 8px;">
               <div id="stickerContent"></div>
               <div style="font-size: 9px; color: #854d0e; margin-top: 4px;">✏️ нажми • тяни магнит</div>
             </div>
 
-            <div id="mag-coffee" class="draggable-magnet coffee-magnet-standalone" style="left: 225px; top: 102px;" title="Угостить автора кофе">
-              <span>☕</span>
-              <small>Кофе</small>
+            <!-- Магнитик 3: Золотая монетка (донат CloudTips) -->
+            <div id="mag-coffee" class="draggable-magnet coin-magnet-standalone" style="left: 225px; top: 185px;" title="Поддержать проект монеткой">
+              <span>🪙</span>
+              <small>Донат</small>
             </div>
           </div>
-
-          <div class="open-prompt">👆 Нажми на дверцу, чтобы открыть полки (магнитики можно двигать)</div>
         </div>
 
         <!-- ВНУТРЕННИЕ ПОЛКИ -->
@@ -979,7 +1003,7 @@
     </div>
 
     <div class="subtle-footer">
-      Бесплатно и без рекламы • <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank">☕ Угостить автора кофе</a>
+      Бесплатно и без рекламы • <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank">🪙 Поддержать автора монеткой</a>
     </div>
   </div>
 
@@ -1012,7 +1036,7 @@
     </div>
 
     <div class="subtle-footer">
-      Холодильник помог сэкономить на продуктах? • <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank">☕ Сказать спасибо</a>
+      Холодильник помог сэкономить на продуктах? • <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank">🪙 Сказать спасибо</a>
     </div>
   </div>
 
@@ -1117,6 +1141,12 @@
         <button class="secondary" style="padding: 5px 9px; font-size: 12px;" onclick="openBarcodeScanner()">📷 Штрихкод</button>
       </div>
 
+      <!-- Плашка результата сканирования штрихкода -->
+      <div id="scannedBanner" class="scanned-banner hidden">
+        <span id="scannedBannerText"></span>
+        <span style="cursor:pointer; font-size: 14px;" onclick="hideScannedBanner()">✕</span>
+      </div>
+
       <div class="cat-pills" id="foodCatPills"></div>
       <div class="row" style="margin-bottom: 6px;">
         <input type="text" id="presetSearchInput" placeholder="🔍 Быстрый поиск (икра, шпроты, творог...)" oninput="renderPresetGrid()" style="padding: 7px 10px; font-size: 12px;" />
@@ -1141,7 +1171,7 @@
       </div>
 
       <div style="font-size: 11px; color: var(--hint); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
-        <span>Годен до:</span>
+        <span>Годен до (по упаковке):</span>
         <label style="color: var(--btn); font-weight: 700; cursor: pointer;">
           📸 Считать дату с фото
           <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanExpiryFromPhoto(event)" />
@@ -1161,14 +1191,28 @@
         </select>
       </div>
 
-      <div style="background: var(--bg); padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;">
+      <!-- Блок учёта вскрытия и даты открытия -->
+      <div style="background: var(--bg); padding: 9px 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;">
         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
           <input type="checkbox" id="foodTrackOpenCheck" style="width: auto;" onchange="toggleOpenDaysRow()" />
           Учитывать вскрытие (разный срок закрыт/открыт)
         </label>
-        <div id="openDaysRow" class="row hidden" style="margin-top: 8px; margin-bottom: 0; align-items: center;">
-          <span style="font-size: 11px; color: var(--hint); white-space: nowrap;">После открытия годен (дней):</span>
-          <input type="number" id="foodOpenDaysInput" value="3" min="1" max="60" style="width: 70px;" />
+
+        <div id="openDaysRow" class="hidden" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);">
+          <div class="row" style="align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 11px; color: var(--hint); flex: 1;">После открытия годен (дней):</span>
+            <input type="number" id="foodOpenDaysInput" value="3" min="1" max="60" style="width: 75px;" />
+          </div>
+
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; margin-bottom: 6px;">
+            <input type="checkbox" id="foodAlreadyOpenCheck" style="width: auto;" onchange="toggleAlreadyOpenDate()" />
+            🔓 Продукт уже открыт
+          </label>
+
+          <div id="openedDateRow" class="row hidden" style="align-items: center; margin-bottom: 0;">
+            <span style="font-size: 11px; color: var(--hint); flex: 1;">Когда открыли:</span>
+            <input type="date" id="foodOpenedDateInput" style="flex: 1.2;" />
+          </div>
         </div>
       </div>
 
@@ -1204,8 +1248,12 @@
         </div>
       </div>
 
-      <div id="actOpenToggleBox" class="hidden" style="margin-bottom: 10px;">
-        <button id="actOpenToggleBtn" class="secondary" style="width: 100%;" onclick="toggleItemOpenedState()"></button>
+      <div id="actOpenToggleBox" class="hidden" style="background: var(--bg); padding: 9px 10px; border-radius: 10px; margin-bottom: 10px;">
+        <button id="actOpenToggleBtn" class="secondary" style="width: 100%; margin-bottom: 6px;" onclick="toggleItemOpenedState()"></button>
+        <div id="actOpenedDateEditRow" class="row hidden" style="margin-bottom: 0; align-items: center;">
+          <span style="font-size: 11px; color: var(--hint); flex: 1;">Дата открытия:</span>
+          <input type="date" id="actOpenedDateInput" style="flex: 1.2;" onchange="updateItemOpenedDate(this.value)" />
+        </div>
       </div>
 
       <div class="row">
@@ -1248,13 +1296,13 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА: МАГНИТИК CLOUDTIPS -->
+  <!-- МОДАЛКА: МОНЕТКА CLOUDTIPS -->
   <div id="coffeeModal" class="modal-overlay">
     <div class="modal-box" style="text-align: center;">
-      <div style="font-size: 38px; margin-bottom: 6px;">☕🧊</div>
-      <div style="font-weight: 800; font-size: 17px; margin-bottom: 6px;">Угостить автора кофе</div>
+      <div style="font-size: 42px; margin-bottom: 6px;">🪙🧊</div>
+      <div style="font-weight: 800; font-size: 17px; margin-bottom: 6px;">Поддержать проект монеткой</div>
       <p style="font-size: 13px; color: var(--hint); line-height: 1.4; margin-bottom: 14px;">
-        «Мой Холодильник» работает полностью бесплатно и без назойливой рекламы. Если приложение помогло спасти продукты от мусорки — можно поддержать проект любой суммой!
+        «Мой Холодильник» работает полностью бесплатно и без рекламы. Если приложение помогло спасти продукты от мусорки — можно закинуть автору любую сумму на развитие!
       </p>
       <a href="https://pay.cloudtips.ru/p/cd65b05d" target="_blank" style="text-decoration: none;">
         <button class="primary" style="width: 100%; margin-bottom: 8px;">💛 Перейти в CloudTips</button>
@@ -1463,8 +1511,8 @@
     let html5BarcodeScanner = null;
     let calCurrentDate = new Date();
     let calSelectedDateStr = toDateStr(new Date());
+    let lastScannedBarcode = null;
 
-    // Определяем часовой пояс телефона в часах от UTC (например, Самара +4, Москва +3)
     const userTzOffsetHours = Math.round(-new Date().getTimezoneOffset() / 60);
 
     let userMeta = {
@@ -1481,9 +1529,9 @@
       magnetCaption: 'Наш холодос',
       customColors: { c1: '#e0e7ff', c2: '#c7d2fe', border: '#4f46e5' },
       magnetPositions: {
-        'mag-photo': { left: 4, top: 6 },
-        'mag-note': { left: 102, top: 8 },
-        'mag-coffee': { left: 225, top: 102 }
+        'mag-photo': { left: 6, top: 120 },
+        'mag-note': { left: 112, top: 8 },
+        'mag-coffee': { left: 225, top: 185 }
       }
     };
 
@@ -1500,8 +1548,8 @@
       return `${y}-${m}-${d}`;
     }
 
-    function addDaysToDateStr(days) {
-      const d = new Date();
+    function addDaysToDateStr(days, baseDateStr = null) {
+      const d = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
       d.setDate(d.getDate() + Number(days));
       return toDateStr(d);
     }
@@ -1537,7 +1585,7 @@
       updateNotifButtonUI();
 
       loadLocal();
-      if (!state.items.length && !localStorage.getItem('fridge_v9_init')) {
+      if (!state.items.length && !localStorage.getItem('fridge_v10_init')) {
         seedDemoItems();
       }
       renderAll();
@@ -1551,7 +1599,7 @@
 
     function loadUserMeta() {
       try {
-        const raw = localStorage.getItem('fridge_user_meta_v3');
+        const raw = localStorage.getItem('fridge_user_meta_v4');
         if (raw) {
           const parsed = JSON.parse(raw);
           userMeta = {
@@ -1564,7 +1612,7 @@
     }
 
     function saveUserMeta() {
-      localStorage.setItem('fridge_user_meta_v3', JSON.stringify(userMeta));
+      localStorage.setItem('fridge_user_meta_v4', JSON.stringify(userMeta));
       document.getElementById('streakBadge').textContent = `🔥 ${userMeta.streak} дн. подряд`;
       document.getElementById('refMiniCount').textContent = userMeta.referralsCount;
       updateNotifButtonUI();
@@ -1600,7 +1648,6 @@
       closeModal('notifModal');
     }
 
-    // Синхронизируем профиль уведомлений, продукты и корзину в Firebase для бота
     function syncUserNotificationProfile() {
       if (!db || !tgUserId) return;
       db.ref('fridge_users/' + tgUserId).update({
@@ -1653,22 +1700,22 @@
 
     function seedDemoItems() {
       state.items = [
-        { id: 1, emoji: '🥛', name: 'Молоко', shelf: 'essential', qty: '1 л', expiryDate: addDaysToDateStr(2), trackOpen: true, isOpen: false, openDays: 3 },
-        { id: 2, emoji: '🥚', name: 'Яйца', shelf: 'essential', qty: '10 шт', expiryDate: addDaysToDateStr(14), trackOpen: false, isOpen: false, openDays: 14 },
-        { id: 3, emoji: '🍞', name: 'Хлеб', shelf: 'essential', qty: '1 шт', expiryDate: addDaysToDateStr(1), trackOpen: false, isOpen: false, openDays: 3 },
-        { id: 4, emoji: '🧀', name: 'Сыр твёрдый', shelf: 'top', qty: '250 г', expiryDate: addDaysToDateStr(6), trackOpen: true, isOpen: true, openDays: 7 },
-        { id: 5, emoji: '🍗', name: 'Курица', shelf: 'mid', qty: '1 кг', expiryDate: addDaysToDateStr(2), trackOpen: true, isOpen: false, openDays: 2 },
-        { id: 6, emoji: '🍅', name: 'Помидоры', shelf: 'veggie', qty: '500 г', expiryDate: addDaysToDateStr(-1), trackOpen: false, isOpen: false, openDays: 5 },
-        { id: 7, emoji: '🥟', name: 'Пельмени', shelf: 'freezer', qty: '1 пачка', expiryDate: addDaysToDateStr(60), trackOpen: false, isOpen: false, openDays: 60 }
+        { id: 1, emoji: '🥛', name: 'Молоко', shelf: 'essential', qty: '1 л', expiryDate: addDaysToDateStr(2), closedExpiryDate: addDaysToDateStr(5), trackOpen: true, isOpen: false, openedDate: null, openDays: 3 },
+        { id: 2, emoji: '🥚', name: 'Яйца', shelf: 'essential', qty: '10 шт', expiryDate: addDaysToDateStr(14), closedExpiryDate: addDaysToDateStr(14), trackOpen: false, isOpen: false, openedDate: null, openDays: 14 },
+        { id: 3, emoji: '🍞', name: 'Хлеб', shelf: 'essential', qty: '1 шт', expiryDate: addDaysToDateStr(1), closedExpiryDate: addDaysToDateStr(3), trackOpen: false, isOpen: false, openedDate: null, openDays: 3 },
+        { id: 4, emoji: '🧀', name: 'Сыр твёрдый', shelf: 'top', qty: '250 г', expiryDate: addDaysToDateStr(6), closedExpiryDate: addDaysToDateStr(14), trackOpen: true, isOpen: true, openedDate: addDaysToDateStr(-1), openDays: 7 },
+        { id: 5, emoji: '🍗', name: 'Курица', shelf: 'mid', qty: '1 кг', expiryDate: addDaysToDateStr(2), closedExpiryDate: addDaysToDateStr(3), trackOpen: true, isOpen: false, openedDate: null, openDays: 2 },
+        { id: 6, emoji: '🍅', name: 'Помидоры', shelf: 'veggie', qty: '500 г', expiryDate: addDaysToDateStr(-1), closedExpiryDate: addDaysToDateStr(-1), trackOpen: false, isOpen: false, openedDate: null, openDays: 5 },
+        { id: 7, emoji: '🥟', name: 'Пельмени', shelf: 'freezer', qty: '1 пачка', expiryDate: addDaysToDateStr(60), closedExpiryDate: addDaysToDateStr(60), trackOpen: false, isOpen: false, openedDate: null, openDays: 60 }
       ];
-      state.shopping = [{ id: 101, name: '🧈 Масло сливочное', done: false }];
-      localStorage.setItem('fridge_v9_init', '1');
+      state.shopping = [{ id: 101, name: '🧈 Масло сливочное', isEssential: true, done: false }];
+      localStorage.setItem('fridge_v10_init', '1');
       saveState();
     }
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem('fridge_state_v9');
+        const raw = localStorage.getItem('fridge_state_v10');
         if (raw) {
           const parsed = JSON.parse(raw);
           state.items = parsed.items || [];
@@ -1679,7 +1726,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('fridge_state_v9', JSON.stringify(state));
+      localStorage.setItem('fridge_state_v10', JSON.stringify(state));
       renderAll();
       syncUserNotificationProfile();
       if (roomId && roomRef && db) {
@@ -1689,7 +1736,7 @@
       }
     }
 
-    // --- ПЕРЕТАСКИВАНИЕ МАГНИТИКОВ ---
+    // --- ПЕРЕТАСКИВАНИЕ МАГНИТИКОВ (С УВЕЛИЧЕННЫМ ПОРОГОМ ТАПА ДЛЯ МОНЕТКИ) ---
     function initDraggableMagnets() {
       const playground = document.getElementById('magnetsPlayground');
       const configs = [
@@ -1722,15 +1769,17 @@
           if (!el.hasPointerCapture(e.pointerId)) return;
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
-          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+          if (Math.abs(dx) > 12 || Math.abs(dy) > 12) moved = true;
 
-          const maxLeft = Math.max(0, playground.clientWidth - el.offsetWidth);
-          const maxTop = Math.max(0, playground.clientHeight - el.offsetHeight);
-          const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + dx));
-          const nextTop = Math.min(maxTop, Math.max(0, origTop + dy));
+          if (moved) {
+            const maxLeft = Math.max(0, playground.clientWidth - el.offsetWidth);
+            const maxTop = Math.max(0, playground.clientHeight - el.offsetHeight);
+            const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + dx));
+            const nextTop = Math.min(maxTop, Math.max(0, origTop + dy));
 
-          el.style.left = nextLeft + 'px';
-          el.style.top = nextTop + 'px';
+            el.style.left = nextLeft + 'px';
+            el.style.top = nextTop + 'px';
+          }
         });
 
         el.addEventListener('pointerup', (e) => {
@@ -1772,6 +1821,7 @@
       document.getElementById('magnetFileInput').click();
     }
 
+    // Обрезка фото по центру в квадрат (замостить без растяжения)
     function handleMagnetUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1780,10 +1830,16 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          canvas.width = 160;
-          canvas.height = 160;
-          canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
-          userMeta.magnetPhoto = canvas.toDataURL('image/jpeg', 0.75);
+          const targetSize = 200;
+          canvas.width = targetSize;
+          canvas.height = targetSize;
+
+          const side = Math.min(img.width, img.height);
+          const sx = Math.floor((img.width - side) / 2);
+          const sy = Math.floor((img.height - side) / 2);
+
+          canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+          userMeta.magnetPhoto = canvas.toDataURL('image/jpeg', 0.8);
           const cap = prompt('Подпись на магнитике:', userMeta.magnetCaption) || 'Мы ❤️';
           userMeta.magnetCaption = cap.slice(0, 16);
           saveUserMeta();
@@ -1891,8 +1947,24 @@
       if (tab === 'recipes') renderRecipes();
     }
 
+    // --- ПЛАШКА РЕЗУЛЬТАТА СКАНИРОВАНИЯ ---
+    function showScannedBanner(text, isNewCode = false) {
+      const banner = document.getElementById('scannedBanner');
+      const textEl = document.getElementById('scannedBannerText');
+      textEl.textContent = text;
+      banner.classList.toggle('new-code', isNewCode);
+      banner.classList.remove('hidden');
+    }
+
+    function hideScannedBanner() {
+      document.getElementById('scannedBanner').classList.add('hidden');
+    }
+
+    // --- КАТАЛОГ И ДОБАВЛЕНИЕ ПРОДУКТОВ ---
     function openAddModal(shelf) {
       activeFoodCat = 'all';
+      lastScannedBarcode = null;
+      hideScannedBanner();
       document.getElementById('presetSearchInput').value = '';
       renderFoodCatPills();
       renderPresetGrid();
@@ -1906,6 +1978,9 @@
       document.getElementById('foodTrackOpenCheck').checked = false;
       document.getElementById('openDaysRow').classList.add('hidden');
       document.getElementById('foodOpenDaysInput').value = 3;
+      document.getElementById('foodAlreadyOpenCheck').checked = false;
+      document.getElementById('openedDateRow').classList.add('hidden');
+      document.getElementById('foodOpenedDateInput').value = toDateStr(new Date());
 
       document.getElementById('addFoodModal').style.display = 'flex';
     }
@@ -1971,19 +2046,37 @@
       document.getElementById('openDaysRow').classList.toggle('hidden', !checked);
     }
 
+    function toggleAlreadyOpenDate() {
+      const isOpen = document.getElementById('foodAlreadyOpenCheck').checked;
+      document.getElementById('openedDateRow').classList.toggle('hidden', !isOpen);
+      if (isOpen && !document.getElementById('foodOpenedDateInput').value) {
+        document.getElementById('foodOpenedDateInput').value = toDateStr(new Date());
+      }
+    }
+
+    function computeEffectiveExpiry(closedExpiryDate, isOpen, openedDate, openDays) {
+      if (!isOpen || !openedDate) return closedExpiryDate;
+      const openLimit = addDaysToDateStr(openDays || 3, openedDate);
+      return openLimit < closedExpiryDate ? openLimit : closedExpiryDate;
+    }
+
     function confirmAddFood() {
       const emoji = document.getElementById('foodEmojiInput').value.trim() || '🍽';
       const name = document.getElementById('foodNameInput').value.trim();
       const qty = document.getElementById('foodQtyInput').value.trim() || '1 шт';
       const shelf = document.getElementById('foodShelfSelect').value;
-      const expiryDate = document.getElementById('foodExpiryDateInput').value || addDaysToDateStr(5);
+      const closedExpiryDate = document.getElementById('foodExpiryDateInput').value || addDaysToDateStr(5);
       const trackOpen = document.getElementById('foodTrackOpenCheck').checked;
       const openDays = parseInt(document.getElementById('foodOpenDaysInput').value, 10) || 3;
+      const isOpen = trackOpen && document.getElementById('foodAlreadyOpenCheck').checked;
+      const openedDate = isOpen ? (document.getElementById('foodOpenedDateInput').value || toDateStr(new Date())) : null;
 
       if (!name) {
         alert('Выбери продукт из списка или введи название');
         return;
       }
+
+      const effectiveExpiry = computeEffectiveExpiry(closedExpiryDate, isOpen, openedDate, openDays);
 
       state.items.push({
         id: Date.now(),
@@ -1991,11 +2084,20 @@
         name,
         shelf,
         qty,
-        expiryDate,
+        expiryDate: effectiveExpiry,
+        closedExpiryDate,
         trackOpen,
-        isOpen: false,
+        isOpen,
+        openedDate,
         openDays
       });
+
+      if (lastScannedBarcode && db) {
+        db.ref('global_barcodes/' + lastScannedBarcode).set({
+          name, emoji, shelf, days: 7, trackOpen, openDays
+        }).catch(() => {});
+        lastScannedBarcode = null;
+      }
 
       state.shopping = state.shopping.filter(s => !s.name.toLowerCase().includes(name.toLowerCase()));
       closeModal('addFoodModal');
@@ -2012,7 +2114,11 @@
         ? `🚨 Испортился ${Math.abs(diff)} дн. назад (${item.expiryDate})`
         : (diff === 0 ? `⏳ Истекает сегодня (${item.expiryDate})` : `✅ Годен ещё ${diff} дн. (до ${item.expiryDate})`);
 
-      if (item.trackOpen) statusText += item.isOpen ? ' • 🔓 Открыт' : ' • 🔒 Закрыт';
+      if (item.trackOpen) {
+        statusText += item.isOpen
+          ? ` • 🔓 Открыт${item.openedDate ? ' с ' + item.openedDate : ''}`
+          : ' • 🔒 Закрыт';
+      }
 
       document.getElementById('actEmoji').textContent = item.emoji;
       document.getElementById('actName').textContent = item.name;
@@ -2021,11 +2127,20 @@
 
       const openBox = document.getElementById('actOpenToggleBox');
       const openBtn = document.getElementById('actOpenToggleBtn');
+      const dateEditRow = document.getElementById('actOpenedDateEditRow');
+      const dateEditInput = document.getElementById('actOpenedDateInput');
+
       if (item.trackOpen) {
         openBox.classList.remove('hidden');
         openBtn.textContent = item.isOpen
           ? '🔒 Отметить как закрытый'
           : `🔓 Открыли упаковку (срок станет ${item.openDays} дн.)`;
+        if (item.isOpen) {
+          dateEditRow.classList.remove('hidden');
+          dateEditInput.value = item.openedDate || toDateStr(new Date());
+        } else {
+          dateEditRow.classList.add('hidden');
+        }
       } else {
         openBox.classList.add('hidden');
       }
@@ -2050,15 +2165,37 @@
       state.items = state.items.map(item => {
         if (item.id !== selectedItemId) return item;
         const nextOpen = !item.isOpen;
-        let newExpiry = item.expiryDate;
-        if (nextOpen) {
-          const openExpiry = addDaysToDateStr(item.openDays || 3);
-          if (openExpiry < newExpiry) newExpiry = openExpiry;
-        }
-        return { ...item, isOpen: nextOpen, expiryDate: newExpiry };
+        const closedDate = item.closedExpiryDate || item.expiryDate;
+        const nextOpenedDate = nextOpen ? toDateStr(new Date()) : null;
+        const newExpiry = computeEffectiveExpiry(closedDate, nextOpen, nextOpenedDate, item.openDays);
+        return {
+          ...item,
+          isOpen: nextOpen,
+          openedDate: nextOpenedDate,
+          closedExpiryDate: closedDate,
+          expiryDate: newExpiry
+        };
       });
       closeModal('itemActionModal');
       saveState();
+    }
+
+    function updateItemOpenedDate(newOpenedDate) {
+      if (!newOpenedDate) return;
+      state.items = state.items.map(item => {
+        if (item.id !== selectedItemId) return item;
+        const closedDate = item.closedExpiryDate || item.expiryDate;
+        const newExpiry = computeEffectiveExpiry(closedDate, true, newOpenedDate, item.openDays);
+        return {
+          ...item,
+          isOpen: true,
+          openedDate: newOpenedDate,
+          closedExpiryDate: closedDate,
+          expiryDate: newExpiry
+        };
+      });
+      saveState();
+      openItemAction(selectedItemId);
     }
 
     function updateItemQty() {
@@ -2088,6 +2225,7 @@
       saveState();
     }
 
+    // --- КАСКАДНЫЙ ПОИСК ШТРИХКОДОВ + ОБЩАЯ БАЗА FIREBASE ---
     function openBarcodeScanner() {
       document.getElementById('barcodeModal').style.display = 'flex';
       document.getElementById('barcodeStatus').textContent = '';
@@ -2112,37 +2250,94 @@
       }
     }
 
-    async function lookupBarcode(code) {
-      const cleanCode = (code || '').trim();
-      if (!cleanCode) return;
-      const statusEl = document.getElementById('barcodeStatus');
-      statusEl.textContent = '⏳ Ищем товар в базе...';
+    async function fetchWithTimeout(url, ms = 4500) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (e) {
+        clearTimeout(id);
+        throw e;
+      }
+    }
 
-      const cache = JSON.parse(localStorage.getItem('barcode_cache_v2') || '{}');
-      if (cache[cleanCode]) {
-        applyScannedProduct(cache[cleanCode]);
+    async function lookupBarcode(code) {
+      const cleanCode = (code || '').replace(/\D/g, '').trim();
+      if (!cleanCode) return;
+      lastScannedBarcode = cleanCode;
+
+      const statusEl = document.getElementById('barcodeStatus');
+      statusEl.textContent = '⏳ Ищем товар по базам...';
+
+      // 1. Локальный кэш
+      try {
+        const localCache = JSON.parse(localStorage.getItem('barcode_cache_v3') || '{}');
+        if (localCache[cleanCode]) {
+          applyScannedProduct(localCache[cleanCode], cleanCode);
+          closeBarcodeScanner();
+          return;
+        }
+      } catch (e) {}
+
+      // 2. Общая краудсорс-база в Firebase
+      if (db) {
+        try {
+          const snap = await db.ref('global_barcodes/' + cleanCode).get();
+          if (snap.exists() && snap.val()?.name) {
+            const prodObj = snap.val();
+            const localCache = JSON.parse(localStorage.getItem('barcode_cache_v3') || '{}');
+            localCache[cleanCode] = prodObj;
+            localStorage.setItem('barcode_cache_v3', JSON.stringify(localCache));
+            applyScannedProduct(prodObj, cleanCode);
+            closeBarcodeScanner();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // 3. Каскад открытых API
+      let foundTitle = null;
+
+      try {
+        const res = await fetchWithTimeout(`https://ru.openfoodfacts.org/api/v2/product/${cleanCode}.json`, 4500);
+        const data = await res.json();
+        if (data?.status === 1 && data.product) {
+          foundTitle = data.product.product_name_ru || data.product.product_name || data.product.brands;
+        }
+      } catch (e) {}
+
+      if (!foundTitle) {
+        try {
+          const res = await fetchWithTimeout(`https://api.upcitemdb.com/prod/trial/lookup?upc=${cleanCode}`, 4500);
+          const data = await res.json();
+          if (data?.items && data.items.length > 0) {
+            foundTitle = data.items[0].title;
+          }
+        } catch (e) {}
+      }
+
+      if (foundTitle) {
+        const guessed = guessProductCategory(foundTitle);
+        const prodObj = { name: foundTitle, ...guessed };
+        try {
+          const localCache = JSON.parse(localStorage.getItem('barcode_cache_v3') || '{}');
+          localCache[cleanCode] = prodObj;
+          localStorage.setItem('barcode_cache_v3', JSON.stringify(localCache));
+        } catch (e) {}
+        if (db) db.ref('global_barcodes/' + cleanCode).set(prodObj).catch(() => {});
+        applyScannedProduct(prodObj, cleanCode);
         closeBarcodeScanner();
         return;
       }
 
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanCode}.json`);
-        const data = await res.json();
-        if (data && data.status === 1 && data.product) {
-          const p = data.product;
-          const title = p.product_name_ru || p.product_name || 'Товар по штрихкоду';
-          const guessed = guessProductCategory(title);
-          const prodObj = { name: title, ...guessed };
-          cache[cleanCode] = prodObj;
-          localStorage.setItem('barcode_cache_v2', JSON.stringify(cache));
-          applyScannedProduct(prodObj);
-          closeBarcodeScanner();
-        } else {
-          statusEl.textContent = 'Не найдено в базе. Выбери из каталога или впиши название!';
-        }
-      } catch (e) {
-        statusEl.textContent = 'Ошибка сети при поиске.';
-      }
+      // 4. Новый штрихкод — сразу закрываем камеру и даём вписать название
+      closeBarcodeScanner();
+      showScannedBanner(`🆕 Штрихкод ${cleanCode} новый — впиши название ниже, я запомню его для всех`, true);
+      document.getElementById('foodNameInput').value = '';
+      document.getElementById('foodNameInput').placeholder = `Название для ${cleanCode}...`;
+      document.getElementById('foodNameInput').focus();
     }
 
     function guessProductCategory(title) {
@@ -2203,7 +2398,7 @@
       return { emoji: '📦', shelf: 'top', days: 14, trackOpen: false, openDays: 7 };
     }
 
-    function applyScannedProduct(prod) {
+    function applyScannedProduct(prod, code = '') {
       document.getElementById('foodNameInput').value = prod.name;
       document.getElementById('foodEmojiInput').value = prod.emoji;
       document.getElementById('foodShelfSelect').value = prod.shelf;
@@ -2211,6 +2406,7 @@
       document.getElementById('foodTrackOpenCheck').checked = !!prod.trackOpen;
       document.getElementById('foodOpenDaysInput').value = prod.openDays || 3;
       toggleOpenDaysRow();
+      showScannedBanner(`✅ Найдено по штрихкоду${code ? ' ' + code : ''}: ${prod.emoji} ${prod.name}`, false);
     }
 
     async function scanExpiryFromPhoto(event) {
@@ -2234,6 +2430,7 @@
       } catch (e) {}
     }
 
+    // --- КАЛЕНДАРЬ ---
     function changeCalMonth(delta) {
       calCurrentDate.setMonth(calCurrentDate.getMonth() + delta);
       renderCalendar();
@@ -2295,6 +2492,7 @@
       }
     }
 
+    // --- КОРЗИНА ПОКУПОК ---
     function addShopItem() {
       const input = document.getElementById('shopInput');
       const name = input.value.trim();
@@ -2325,6 +2523,7 @@
       alert('Список скопирован!');
     }
 
+    // --- СЕМЕЙНАЯ СИНХРОНИЗАЦИЯ ---
     function updateSyncModalUI() {
       document.getElementById('syncInactive').classList.toggle('hidden', !!roomId);
       document.getElementById('syncActive').classList.toggle('hidden', !roomId);
@@ -2378,7 +2577,7 @@
         state.items = data.items || [];
         state.shopping = data.shopping || [];
         state.note = data.note || '';
-        localStorage.setItem('fridge_state_v9', JSON.stringify(state));
+        localStorage.setItem('fridge_state_v10', JSON.stringify(state));
         updateSyncModalUI();
         renderAll();
         syncUserNotificationProfile();
