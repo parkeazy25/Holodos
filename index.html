@@ -142,7 +142,7 @@
       margin-left: 2px;
     }
 
-    /* --- УВЕЛИЧЕННЫЙ КОРПУС И ДВЕРЦА ХОЛОДИЛЬНИКА --- */
+    /* --- КОРПУС И ДВЕРЦА ХОЛОДИЛЬНИКА --- */
     .fridge-wrapper {
       position: relative;
       max-width: 440px;
@@ -499,16 +499,15 @@
       line-height: 1.35;
     }
 
-    /* Магнитик 3: Крупная золотая монетка-магнитик с большой зоной нажатия */
+    /* Аккуратный магнитик-монетка без лишних надписей, но с широкой зоной тапа */
     .coin-magnet-standalone {
-      width: 62px;
-      height: 62px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 65%, #b45309 100%);
-      border: 3px solid #fde047;
-      box-shadow: 0 6px 14px rgba(180, 83, 9, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 68%, #b45309 100%);
+      border: 2.5px solid #fde047;
+      box-shadow: 0 4px 10px rgba(180, 83, 9, 0.35), inset 0 1.5px 3px rgba(255, 255, 255, 0.7);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       transform: rotate(6deg);
@@ -517,23 +516,13 @@
     .coin-magnet-standalone::after {
       content: "";
       position: absolute;
-      inset: -8px;
+      inset: -12px;
       border-radius: 50%;
     }
 
     .coin-magnet-standalone span {
-      font-size: 24px;
+      font-size: 22px;
       line-height: 1;
-      pointer-events: none;
-    }
-
-    .coin-magnet-standalone small {
-      font-size: 7.5px;
-      font-weight: 900;
-      color: #451a03;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin-top: 1px;
       pointer-events: none;
     }
 
@@ -855,6 +844,35 @@
       margin: 10px 0;
     }
 
+    /* Видоискатель камеры для OCR даты */
+    .ocr-camera-box {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      margin: 10px 0;
+    }
+
+    .ocr-camera-box video {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ocr-target-frame {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 36%;
+      bottom: 36%;
+      border: 2.5px dashed #38bdf8;
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -920,10 +938,9 @@
               <div style="font-size: 9px; color: #854d0e; margin-top: 4px;">✏️ нажми • тяни магнит</div>
             </div>
 
-            <!-- Магнитик 3: Золотая монетка (донат CloudTips) -->
-            <div id="mag-coffee" class="draggable-magnet coin-magnet-standalone" style="left: 225px; top: 185px;" title="Поддержать проект монеткой">
+            <!-- Магнитик 3: Аккуратная золотая монетка -->
+            <div id="mag-coffee" class="draggable-magnet coin-magnet-standalone" style="left: 235px; top: 195px;" title="Поддержать автора">
               <span>🪙</span>
-              <small>Донат</small>
             </div>
           </div>
         </div>
@@ -1172,10 +1189,9 @@
 
       <div style="font-size: 11px; color: var(--hint); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
         <span>Годен до (по упаковке):</span>
-        <label style="color: var(--btn); font-weight: 700; cursor: pointer;">
-          📸 Считать дату с фото
-          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanExpiryFromPhoto(event)" />
-        </label>
+        <span style="color: var(--btn); font-weight: 700; cursor: pointer;" onclick="openExpiryCameraModal()">
+          📸 Считать дату камерой
+        </span>
       </div>
       <div class="row">
         <input type="date" id="foodExpiryDateInput" style="flex: 1.2;" />
@@ -1219,6 +1235,26 @@
       <div class="row" style="margin-bottom: 0;">
         <button class="secondary" style="flex: 1;" onclick="closeModal('addFoodModal')">Отмена</button>
         <button class="primary" style="flex: 1;" onclick="confirmAddFood()">Положить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ЖИВАЯ КАМЕРА ДЛЯ СЧИТЫВАНИЯ ДАТЫ С УПАКОВКИ -->
+  <div id="expiryCameraModal" class="modal-overlay">
+    <div class="modal-box" style="text-align: center;">
+      <div style="font-weight: 800; font-size: 16px;">📸 Наведи рамку на дату годности</div>
+      <div class="ocr-camera-box">
+        <video id="ocrVideo" autoplay playsinline muted></video>
+        <div class="ocr-target-frame"></div>
+      </div>
+      <div id="ocrCameraStatus" style="font-size: 12px; color: var(--btn); margin-bottom: 8px;">Помести цифры даты в рамку и нажми кнопку ниже</div>
+      <button class="primary" style="width: 100%; margin-bottom: 6px;" onclick="captureAndOcrExpiry()">📸 Снять и распознать дату</button>
+      <div class="row" style="margin-bottom: 0;">
+        <label class="secondary" style="flex: 1; text-align: center; cursor: pointer;">
+          🖼 Из галереи
+          <input type="file" accept="image/*" style="display:none" onchange="scanExpiryFromPhoto(event)" />
+        </label>
+        <button class="secondary" style="flex: 1;" onclick="closeExpiryCameraModal()">Отмена</button>
       </div>
     </div>
   </div>
@@ -1509,6 +1545,7 @@
     let roomId = localStorage.getItem('fridge_room_id') || null;
     let roomRef = null;
     let html5BarcodeScanner = null;
+    let ocrCameraStream = null;
     let calCurrentDate = new Date();
     let calSelectedDateStr = toDateStr(new Date());
     let lastScannedBarcode = null;
@@ -1531,7 +1568,7 @@
       magnetPositions: {
         'mag-photo': { left: 6, top: 120 },
         'mag-note': { left: 112, top: 8 },
-        'mag-coffee': { left: 225, top: 185 }
+        'mag-coffee': { left: 235, top: 195 }
       }
     };
 
@@ -1585,7 +1622,7 @@
       updateNotifButtonUI();
 
       loadLocal();
-      if (!state.items.length && !localStorage.getItem('fridge_v10_init')) {
+      if (!state.items.length && !localStorage.getItem('fridge_v11_init')) {
         seedDemoItems();
       }
       renderAll();
@@ -1599,7 +1636,7 @@
 
     function loadUserMeta() {
       try {
-        const raw = localStorage.getItem('fridge_user_meta_v4');
+        const raw = localStorage.getItem('fridge_user_meta_v5');
         if (raw) {
           const parsed = JSON.parse(raw);
           userMeta = {
@@ -1612,7 +1649,7 @@
     }
 
     function saveUserMeta() {
-      localStorage.setItem('fridge_user_meta_v4', JSON.stringify(userMeta));
+      localStorage.setItem('fridge_user_meta_v5', JSON.stringify(userMeta));
       document.getElementById('streakBadge').textContent = `🔥 ${userMeta.streak} дн. подряд`;
       document.getElementById('refMiniCount').textContent = userMeta.referralsCount;
       updateNotifButtonUI();
@@ -1709,13 +1746,13 @@
         { id: 7, emoji: '🥟', name: 'Пельмени', shelf: 'freezer', qty: '1 пачка', expiryDate: addDaysToDateStr(60), closedExpiryDate: addDaysToDateStr(60), trackOpen: false, isOpen: false, openedDate: null, openDays: 60 }
       ];
       state.shopping = [{ id: 101, name: '🧈 Масло сливочное', isEssential: true, done: false }];
-      localStorage.setItem('fridge_v10_init', '1');
+      localStorage.setItem('fridge_v11_init', '1');
       saveState();
     }
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem('fridge_state_v10');
+        const raw = localStorage.getItem('fridge_state_v11');
         if (raw) {
           const parsed = JSON.parse(raw);
           state.items = parsed.items || [];
@@ -1726,7 +1763,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('fridge_state_v10', JSON.stringify(state));
+      localStorage.setItem('fridge_state_v11', JSON.stringify(state));
       renderAll();
       syncUserNotificationProfile();
       if (roomId && roomRef && db) {
@@ -1736,7 +1773,7 @@
       }
     }
 
-    // --- ПЕРЕТАСКИВАНИЕ МАГНИТИКОВ (С УВЕЛИЧЕННЫМ ПОРОГОМ ТАПА ДЛЯ МОНЕТКИ) ---
+    // --- ПЕРЕТАСКИВАНИЕ МАГНИТИКОВ ---
     function initDraggableMagnets() {
       const playground = document.getElementById('magnetsPlayground');
       const configs = [
@@ -2409,25 +2446,81 @@
       showScannedBanner(`✅ Найдено по штрихкоду${code ? ' ' + code : ''}: ${prod.emoji} ${prod.name}`, false);
     }
 
-    async function scanExpiryFromPhoto(event) {
-      const file = event.target.files[0];
-      if (!file || !window.Tesseract) return;
-      const dateInput = document.getElementById('foodExpiryDateInput');
-      alert('⏳ Распознаём дату с фото, подожди 3–5 секунд...');
+    // --- ПРЯМОЙ ЗАПУСК КАМЕРЫ ДЛЯ РАСПОЗНАВАНИЯ ДАТЫ ГОДНОСТИ ---
+    async function openExpiryCameraModal() {
+      const modal = document.getElementById('expiryCameraModal');
+      const video = document.getElementById('ocrVideo');
+      const statusEl = document.getElementById('ocrCameraStatus');
+      modal.style.display = 'flex';
+      statusEl.textContent = 'Помести цифры даты в рамку и нажми кнопку ниже';
+
       try {
-        const result = await Tesseract.recognize(file, 'eng+rus');
+        ocrCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
+          audio: false
+        });
+        video.srcObject = ocrCameraStream;
+      } catch (e) {
+        statusEl.textContent = 'Не удалось открыть камеру напрямую — выбери фото через кнопку «Из галереи»';
+      }
+    }
+
+    function closeExpiryCameraModal() {
+      document.getElementById('expiryCameraModal').style.display = 'none';
+      if (ocrCameraStream) {
+        ocrCameraStream.getTracks().forEach(t => t.stop());
+        ocrCameraStream = null;
+      }
+    }
+
+    async function recognizeDateFromSource(imageSource, statusEl) {
+      if (!window.Tesseract) return;
+      if (statusEl) statusEl.textContent = '⏳ Распознаём дату, подожди 2–4 секунды...';
+      try {
+        const result = await Tesseract.recognize(imageSource, 'eng+rus');
         const match = (result.data.text || '').match(/(\d{2})[\.\/\-](\d{2})[\.\/\-](\d{2,4})/);
         if (match) {
           let year = match[3].length === 2 ? '20' + match[3] : match[3];
           const isoDate = `${year}-${match[2]}-${match[1]}`;
           if (!isNaN(new Date(isoDate).getTime())) {
-            dateInput.value = isoDate;
-            alert(`✅ Нашли дату на упаковке: ${match[1]}.${match[2]}.${year}`);
+            document.getElementById('foodExpiryDateInput').value = isoDate;
+            closeExpiryCameraModal();
+            showScannedBanner(`✅ Считана дата с упаковки: ${match[1]}.${match[2]}.${year}`, false);
             return;
           }
         }
-        alert('Не удалось чётко прочитать дату с фото. Выбери её вручную.');
-      } catch (e) {}
+        if (statusEl) statusEl.textContent = '❌ Не удалось чётко прочитать цифры. Поднеси ближе или выбери вручную.';
+        else alert('Не удалось чётко прочитать дату с фото. Выбери её вручную.');
+      } catch (e) {
+        if (statusEl) statusEl.textContent = 'Ошибка распознавания. Попробуй ещё раз.';
+      }
+    }
+
+    async function captureAndOcrExpiry() {
+      const video = document.getElementById('ocrVideo');
+      const statusEl = document.getElementById('ocrCameraStatus');
+      if (!video || !video.videoWidth) {
+        statusEl.textContent = 'Камера ещё не готова';
+        return;
+      }
+      // Вырезаем центральную область по рамке для максимальной точности OCR
+      const canvas = document.createElement('canvas');
+      const cropW = Math.floor(video.videoWidth * 0.76);
+      const cropH = Math.floor(video.videoHeight * 0.32);
+      const sx = Math.floor((video.videoWidth - cropW) / 2);
+      const sy = Math.floor((video.videoHeight - cropH) / 2);
+      canvas.width = cropW;
+      canvas.height = cropH;
+      canvas.getContext('2d').drawImage(video, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+
+      await recognizeDateFromSource(canvas, statusEl);
+    }
+
+    async function scanExpiryFromPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('ocrCameraStatus');
+      await recognizeDateFromSource(file, statusEl);
     }
 
     // --- КАЛЕНДАРЬ ---
@@ -2577,7 +2670,7 @@
         state.items = data.items || [];
         state.shopping = data.shopping || [];
         state.note = data.note || '';
-        localStorage.setItem('fridge_state_v10', JSON.stringify(state));
+        localStorage.setItem('fridge_state_v11', JSON.stringify(state));
         updateSyncModalUI();
         renderAll();
         syncUserNotificationProfile();
